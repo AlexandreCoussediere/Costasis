@@ -101,11 +101,11 @@ function MaskingMethod({
       )
     : "";
 
-  const score = answers.length > 0
-    ? Math.round(
-        (answers.filter(Boolean).length / answers.length) * 100
-      )
-    : 0;
+  // const score = answers.length > 0
+    // ? Math.round(
+        // (answers.filter(Boolean).length / answers.length) * 100
+      // )
+    // : 0;
 
   const handleEvaluate = (success: boolean) => {
     const updatedAnswers = [...answers, success];
