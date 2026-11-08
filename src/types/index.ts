@@ -21,6 +21,30 @@ export interface FlashcardProgress {
   lastReviewedAt: string | null;
 }
 
+// Progression de la Masking Method
+export type MaskingLevel = 1 | 2 | 3;
+
+export interface MaskingSession {
+  id: string;
+  level: MaskingLevel;
+  date: string;
+  successfulDefinitions: number;
+  totalDefinitions: number;
+  score: number;
+}
+
+// Progression par cours
+export interface MaskingProgress {
+  unlockedLevel: MaskingLevel;
+  bestScores: {
+    1: number | null;
+    2: number | null;
+    3: number | null;
+  };
+  sessions: MaskingSession[];
+}
+
+// Ancien type conservé pour compatibilité
 export interface MaskingExercise {
   id: string;
   title: string;
@@ -41,4 +65,7 @@ export interface Course {
 
   // Progression des Flashcards
   flashcardProgress?: FlashcardProgress[];
+
+  // Progression de la Masking Method
+  maskingProgress?: MaskingProgress;
 }

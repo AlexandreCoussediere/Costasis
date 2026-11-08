@@ -7,10 +7,11 @@ import Header from "./components/Header";
 import Courses from "./pages/Courses";
 import CourseDetail from "./pages/CourseDetail";
 import Flashcards from "./pages/Flashcards";
+import MaskingMethod from "./pages/MaskingMethod";
 
 import type { Course } from "./types";
 
-import { getCourses } from "./utils/storage";
+import { getCourses, saveCourses } from "./utils/storage";
 
 import {
   Layers,
@@ -72,6 +73,18 @@ function App() {
   const backToCourse = () => {
     setCourses(getCourses());
     setActivePage("course-detail");
+  };
+
+  const handleCourseUpdate = (updatedCourse: Course) => {
+    setCourses((previousCourses) => {
+      const updatedCourses = previousCourses.map((course) =>
+        course.id === updatedCourse.id ? updatedCourse : course
+      );
+
+      saveCourses(updatedCourses);
+
+      return updatedCourses;
+    });
   };
 
   const renderDashboard = () => (
@@ -205,25 +218,12 @@ function App() {
         )}
 
         {activePage === "masking" && selectedCourse && (
-          <div className="max-w-3xl mx-auto py-12 text-center">
-            <EyeOff size={48} className="mx-auto text-orange-500 mb-5" />
-
-            <h1 className="text-2xl font-bold">
-              Masking Method
-            </h1>
-
-            <p className="text-slate-500 mt-3">
-              La méthode de masquage pour le cours {selectedCourse.title}
-              sera bientôt disponible.
-            </p>
-
-            <button
-              onClick={() => setActivePage("course-detail")}
-              className="mt-6 px-5 py-3 rounded-xl bg-white border border-slate-200 font-semibold"
-            >
-              Retour au cours
-            </button>
-          </div>
+          <MaskingMethod
+            key={selectedCourse.id}
+            course={selectedCourse}
+            onBack={() => setActivePage("course-detail")}
+            onCourseUpdate={handleCourseUpdate}
+          />
         )}
 
         {activePage === "course-detail" && !selectedCourse && (
