@@ -1,4 +1,3 @@
-
 export interface Definition {
   id: string;
   term: string;
@@ -68,4 +67,21 @@ export interface Course {
 
   // Progression de la Masking Method
   maskingProgress?: MaskingProgress;
+}
+
+// =====================================
+// TEMPS DE RÉVISION
+// =====================================
+
+export type StudyMethod = "flashcards" | "masking";
+
+export interface DailyStudyTime {
+  date: string;
+  courseId: string;
+  flashcardsSeconds: number;
+  maskingSeconds: number;
+}
+
+export interface StudyTimeData {
+  days: DailyStudyTime[];
 }

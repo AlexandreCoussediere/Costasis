@@ -8,6 +8,7 @@ import Courses from "./pages/Courses";
 import CourseDetail from "./pages/CourseDetail";
 import Flashcards from "./pages/Flashcards";
 import MaskingMethod from "./pages/MaskingMethod";
+import Progress from "./pages/Progress";
 
 import type { Course } from "./types";
 
@@ -241,16 +242,7 @@ function App() {
           </div>
         )}
 
-        {activePage === "progress" && (
-          <div>
-            <h1 className="text-3xl font-extrabold mb-4">
-              Progression
-            </h1>
-            <p className="text-slate-500">
-              Les statistiques détaillées arriveront prochainement.
-            </p>
-          </div>
-        )}
+        {activePage === "progress" && <Progress />}
 
         {activePage === "settings" && (
           <div>

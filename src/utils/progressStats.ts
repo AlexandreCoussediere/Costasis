@@ -1,0 +1,389 @@
+
+import type {
+  Course,
+  StudyTimeData,
+  MaskingLevel,
+} from "../types";
+
+// =====================================
+// TYPES DES STATISTIQUES
+// =====================================
+
+export interface CourseProgressStats {
+  courseId: string;
+  title: string;
+  totalDefinitions: number;
+  evaluatedDefinitions: number;
+  knownDefinitions: number;
+  reviewDefinitions: number;
+  unseenDefinitions: number;
+  masteryPercentage: number;
+  totalReviews: number;
+  maskingSessions: number;
+  maskingBestScore: number | null;
+  maskingLastScore: number | null;
+  maskingAverageScore: number | null;
+  unlockedLevel: MaskingLevel | null;
+  totalSeconds: number;
+  flashcardsSeconds: number;
+  maskingSeconds: number;
+  isWorked: boolean;
+}
+
+export interface DailyProgressStats {
+  date: string;
+  flashcardsSeconds: number;
+  maskingSeconds: number;
+  totalSeconds: number;
+}
+
+export interface ProgressStats {
+  totalCourses: number;
+  workedCourses: number;
+
+  totalDefinitions: number;
+  evaluatedDefinitions: number;
+  knownDefinitions: number;
+  reviewDefinitions: number;
+  unseenDefinitions: number;
+
+  masteryPercentage: number;
+  totalReviews: number;
+
+  totalMaskingSessions: number;
+  maskingBestScore: number | null;
+  maskingAverageScore: number | null;
+  maskingLastScore: number | null;
+
+  totalSeconds: number;
+  flashcardsSeconds: number;
+  maskingSeconds: number;
+
+  courses: CourseProgressStats[];
+  activity: DailyProgressStats[];
+}
+
+// =====================================
+// UTILITAIRES
+// =====================================
+
+function getLocalDate(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+function getMaskingScores(course: Course) {
+  const sessions = course.maskingProgress?.sessions ?? [];
+
+  if (sessions.length === 0) {
+    return {
+      count: 0,
+      best: null,
+      last: null,
+      average: null,
+    };
+  }
+
+  const validSessions = sessions.filter(
+    (session) =>
+      Number.isFinite(session.score) &&
+      session.score >= 0 &&
+      session.score <= 100
+  );
+
+  if (validSessions.length === 0) {
+    return {
+      count: sessions.length,
+      best: null,
+      last: null,
+      average: null,
+    };
+  }
+
+  const scores = validSessions.map((session) => session.score);
+
+  const latestSession = [...validSessions].sort(
+    (a, b) => b.date.localeCompare(a.date)
+  )[0];
+
+  return {
+    count: sessions.length,
+    best: Math.max(...scores),
+    last: latestSession.score,
+    average: Math.round(
+      scores.reduce((total, score) => total + score, 0) /
+        scores.length
+    ),
+  };
+}
+
+// =====================================
+// CALCUL DES STATISTIQUES PAR COURS
+// =====================================
+
+function getCourseStats(
+  course: Course,
+  studyTime: StudyTimeData
+): CourseProgressStats {
+  const definitions = course.definitions ?? [];
+  const progress = course.flashcardProgress ?? [];
+
+  // Une seule progression par définition
+  const progressByDefinition = new Map(
+    progress.map((item) => [item.definitionId, item])
+  );
+
+  const validDefinitions = definitions.filter(
+    (definition) => progressByDefinition.has(definition.id)
+  );
+
+  const knownDefinitions = validDefinitions.filter(
+    (definition) =>
+      progressByDefinition.get(definition.id)?.status === "known"
+  ).length;
+
+  const reviewDefinitions = validDefinitions.filter(
+    (definition) =>
+      progressByDefinition.get(definition.id)?.status === "review"
+  ).length;
+
+  const evaluatedDefinitions =
+    knownDefinitions + reviewDefinitions;
+
+  const unseenDefinitions =
+    definitions.length - evaluatedDefinitions;
+
+  const totalReviews = validDefinitions.reduce(
+    (total, definition) =>
+      total +
+      (progressByDefinition.get(definition.id)?.reviewCount ?? 0),
+    0
+  );
+
+  const masteryPercentage =
+    evaluatedDefinitions > 0
+      ? Math.round(
+          (knownDefinitions / evaluatedDefinitions) * 100
+        )
+      : 0;
+
+  // Temps passé sur ce cours
+  const courseDays = studyTime.days.filter(
+    (day) => day.courseId === course.id
+  );
+
+  const flashcardsSeconds = courseDays.reduce(
+    (total, day) => total + day.flashcardsSeconds,
+    0
+  );
+
+  const maskingSeconds = courseDays.reduce(
+    (total, day) => total + day.maskingSeconds,
+    0
+  );
+
+  const totalSeconds = flashcardsSeconds + maskingSeconds;
+
+  const masking = getMaskingScores(course);
+
+  const isWorked =
+    evaluatedDefinitions > 0 ||
+    masking.count > 0 ||
+    totalSeconds > 0;
+
+  return {
+    courseId: course.id,
+    title: course.title,
+
+    totalDefinitions: definitions.length,
+    evaluatedDefinitions,
+    knownDefinitions,
+    reviewDefinitions,
+    unseenDefinitions,
+
+    masteryPercentage,
+    totalReviews,
+
+    maskingSessions: masking.count,
+    maskingBestScore: masking.best,
+    maskingLastScore: masking.last,
+    maskingAverageScore: masking.average,
+
+    unlockedLevel: course.maskingProgress?.unlockedLevel ?? null,
+
+    totalSeconds,
+    flashcardsSeconds,
+    maskingSeconds,
+
+    isWorked,
+  };
+}
+
+// =====================================
+// CALCUL DES STATISTIQUES GLOBALES
+// =====================================
+
+export function getProgressStats(
+  courses: Course[],
+  studyTime: StudyTimeData,
+  activityDays: 7 | 30 = 7
+): ProgressStats {
+  const courseStats = courses.map((course) =>
+    getCourseStats(course, studyTime)
+  );
+
+  const totalDefinitions = courseStats.reduce(
+    (total, course) => total + course.totalDefinitions,
+    0
+  );
+
+  const evaluatedDefinitions = courseStats.reduce(
+    (total, course) => total + course.evaluatedDefinitions,
+    0
+  );
+
+  const knownDefinitions = courseStats.reduce(
+    (total, course) => total + course.knownDefinitions,
+    0
+  );
+
+  const reviewDefinitions = courseStats.reduce(
+    (total, course) => total + course.reviewDefinitions,
+    0
+  );
+
+  const unseenDefinitions = courseStats.reduce(
+    (total, course) => total + course.unseenDefinitions,
+    0
+  );
+
+  const totalReviews = courseStats.reduce(
+    (total, course) => total + course.totalReviews,
+    0
+  );
+
+  const totalMaskingSessions = courseStats.reduce(
+    (total, course) => total + course.maskingSessions,
+    0
+  );
+
+  const allMaskingSessions = courses.flatMap(
+    (course) => course.maskingProgress?.sessions ?? []
+  );
+
+  const validMaskingSessions = allMaskingSessions.filter(
+    (session) =>
+      Number.isFinite(session.score) &&
+      session.score >= 0 &&
+      session.score <= 100
+  );
+
+  const maskingBestScore =
+    validMaskingSessions.length > 0
+      ? Math.max(...validMaskingSessions.map((s) => s.score))
+      : null;
+
+  const maskingAverageScore =
+    validMaskingSessions.length > 0
+      ? Math.round(
+          validMaskingSessions.reduce(
+            (total, session) => total + session.score,
+            0
+          ) / validMaskingSessions.length
+        )
+      : null;
+
+  const latestMaskingSession = [...validMaskingSessions].sort(
+    (a, b) => b.date.localeCompare(a.date)
+  )[0];
+
+  const maskingLastScore =
+    latestMaskingSession?.score ?? null;
+
+  const flashcardsSeconds = courseStats.reduce(
+    (total, course) => total + course.flashcardsSeconds,
+    0
+  );
+
+  const maskingSeconds = courseStats.reduce(
+    (total, course) => total + course.maskingSeconds,
+    0
+  );
+
+  const totalSeconds = flashcardsSeconds + maskingSeconds;
+
+  const masteryPercentage =
+    evaluatedDefinitions > 0
+      ? Math.round(
+          (knownDefinitions / evaluatedDefinitions) * 100
+        )
+      : 0;
+
+  // Activité quotidienne sur les 7 ou 30 derniers jours
+  const today = new Date();
+
+  const activity: DailyProgressStats[] = [];
+
+  for (let i = activityDays - 1; i >= 0; i--) {
+    const date = new Date(
+      today.getFullYear(),
+      today.getMonth(),
+      today.getDate() - i
+    );
+
+    const dateKey = getLocalDate(date);
+
+    const dailyData = studyTime.days.filter(
+      (day) => day.date === dateKey
+    );
+
+    const dailyFlashcards = dailyData.reduce(
+      (total, day) => total + day.flashcardsSeconds,
+      0
+    );
+
+    const dailyMasking = dailyData.reduce(
+      (total, day) => total + day.maskingSeconds,
+      0
+    );
+
+    activity.push({
+      date: dateKey,
+      flashcardsSeconds: dailyFlashcards,
+      maskingSeconds: dailyMasking,
+      totalSeconds: dailyFlashcards + dailyMasking,
+    });
+  }
+
+  return {
+    totalCourses: courses.length,
+
+    workedCourses: courseStats.filter(
+      (course) => course.isWorked
+    ).length,
+
+    totalDefinitions,
+    evaluatedDefinitions,
+    knownDefinitions,
+    reviewDefinitions,
+    unseenDefinitions,
+
+    masteryPercentage,
+    totalReviews,
+
+    totalMaskingSessions,
+    maskingBestScore,
+    maskingAverageScore,
+    maskingLastScore,
+
+    totalSeconds,
+    flashcardsSeconds,
+    maskingSeconds,
+
+    courses: courseStats,
+    activity,
+  };
+}

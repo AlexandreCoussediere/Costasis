@@ -1,7 +1,11 @@
-
-import type { Course } from "../types";
+import type { Course, StudyTimeData } from "../types";
 
 const STORAGE_KEY = "costasis_courses";
+const STUDY_TIME_STORAGE_KEY = "costasis_study_time";
+
+// =====================================
+// GESTION DES COURS
+// =====================================
 
 export function getCourses(): Course[] {
   try {
@@ -25,5 +29,71 @@ export function saveCourses(courses: Course[]): void {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(courses));
   } catch (error) {
     console.error("Erreur lors de la sauvegarde des cours :", error);
+  }
+}
+
+// =====================================
+// GESTION DU TEMPS DE RÉVISION
+// =====================================
+
+export function getStudyTime(): StudyTimeData {
+  try {
+    const storedData = localStorage.getItem(STUDY_TIME_STORAGE_KEY);
+
+    if (!storedData) {
+      return { days: [] };
+    }
+
+    const parsedData: unknown = JSON.parse(storedData);
+
+    if (
+      typeof parsedData !== "object" ||
+      parsedData === null ||
+      !("days" in parsedData) ||
+      !Array.isArray(parsedData.days)
+    ) {
+      return { days: [] };
+    }
+
+    const validDays = parsedData.days.filter((day) => {
+      return (
+        typeof day === "object" &&
+        day !== null &&
+        typeof day.date === "string" &&
+        /^\d{4}-\d{2}-\d{2}$/.test(day.date) &&
+        typeof day.flashcardsSeconds === "number" &&
+        Number.isFinite(day.flashcardsSeconds) &&
+        day.flashcardsSeconds >= 0 &&
+        typeof day.maskingSeconds === "number" &&
+        Number.isFinite(day.maskingSeconds) &&
+        day.maskingSeconds >= 0
+      );
+    });
+
+    return {
+      days: validDays,
+    } as StudyTimeData;
+
+  } catch (error) {
+    console.error(
+      "Erreur lors de la récupération du temps de révision :",
+      error
+    );
+
+    return { days: [] };
+  }
+}
+
+export function saveStudyTime(data: StudyTimeData): void {
+  try {
+    localStorage.setItem(
+      STUDY_TIME_STORAGE_KEY,
+      JSON.stringify(data)
+    );
+  } catch (error) {
+    console.error(
+      "Erreur lors de la sauvegarde du temps de révision :",
+      error
+    );
   }
 }

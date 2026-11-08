@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -12,6 +12,7 @@ import {
 
 import type { Course, FlashcardProgress } from "../types";
 import { getCourses, saveCourses } from "../utils/storage";
+import {startStudyTracking, stopStudyTracking,} from "../utils/studyTracking";
 
 interface FlashcardsProps {
   course: Course;
@@ -61,6 +62,28 @@ function Flashcards({ course, onBack }: FlashcardsProps) {
 
   const progress =
     totalCards > 0 ? (completedCards / totalCards) * 100 : 0;
+  // Gestion automatique du temps de révision
+  useEffect(() => {
+    const shouldTrack =
+      definitions.length > 0 &&
+      totalCards > 0 &&
+      completedCards < totalCards;
+  
+    if (shouldTrack) {
+      startStudyTracking(course.id, "flashcards");
+    } else {
+      stopStudyTracking();
+    }
+  
+    return () => {
+      stopStudyTracking();
+    };
+  }, [
+    course.id,
+    definitions.length,
+    totalCards,
+    completedCards,
+  ]);
 
   const persistProgress = (updatedProgress: FlashcardProgress[]) => {
     setProgressData(updatedProgress);

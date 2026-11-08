@@ -12,6 +12,11 @@ import {
   Sparkles,
 } from "lucide-react";
 
+import {
+  startStudyTracking,
+  stopStudyTracking,
+} from "../utils/studyTracking";
+
 import type {
   Course,
   MaskingLevel,
@@ -101,11 +106,19 @@ function MaskingMethod({
       )
     : "";
 
-  // const score = answers.length > 0
-    // ? Math.round(
-        // (answers.filter(Boolean).length / answers.length) * 100
-      // )
-    // : 0;
+  // Gestion automatique du temps de révision
+  useEffect(() => {
+    if (finished || course.definitions.length === 0) {
+      stopStudyTracking();
+      return;
+    }
+
+    startStudyTracking(course.id, "masking");
+
+    return () => {
+      stopStudyTracking();
+    };
+  }, [course.id, course.definitions.length, finished]);
 
   const handleEvaluate = (success: boolean) => {
     const updatedAnswers = [...answers, success];
