@@ -433,53 +433,6 @@ function MaskingMethod({
           {currentDefinition.term}
         </h2>
 
-        {selectedLevel === 1 && (
-          <div className="mb-6 p-4 bg-orange-50 rounded-2xl">
-            <p className="text-sm font-bold text-orange-800 mb-3">
-              Mots à masquer
-            </p>
-
-            {detectedWords.length === 0 ? (
-              <p className="text-sm text-orange-700">
-                Aucun mot complexe détecté automatiquement.
-                Tu peux tout de même réviser cette définition.
-              </p>
-            ) : (
-              <div className="flex flex-wrap gap-2">
-                {detectedWords.map((word) => {
-                  const checked = hiddenWords.includes(word);
-
-                  return (
-                    <label
-                      key={word}
-                      className={`flex items-center gap-2 px-3 py-2 rounded-xl border cursor-pointer text-sm ${
-                        checked
-                          ? "bg-orange-100 border-orange-300 text-orange-800"
-                          : "bg-white border-slate-200 text-slate-600"
-                      }`}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        disabled={revealed}
-                        onChange={(event) => {
-                          setHiddenWords((previous) =>
-                            event.target.checked
-                              ? [...previous, word]
-                              : previous.filter((item) => item !== word)
-                          );
-                        }}
-                        className="accent-orange-600"
-                      />
-                      {word}
-                    </label>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        )}
-
         <div className="bg-slate-50 border border-slate-100 rounded-2xl p-6 min-h-36 flex items-center">
           <p className="text-lg leading-relaxed text-slate-700 break-words">
             {revealed

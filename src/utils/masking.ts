@@ -104,22 +104,21 @@ export function maskLevel2(text: string): string {
 /**
  * Niveau 3 :
  * Conserve uniquement la première lettre de chaque phrase.
- *
- * La ponctuation et les espaces restent visibles.
+ * Les espaces et la ponctuation restent visibles.
  */
 export function maskLevel3(text: string): string {
-  const sentenceRegex = /([^.!?…]+)([.!?…]+|$)/gu;
-
   return text.replace(
-    sentenceRegex,
-    (sentence, punctuation) => {
+    /(^|[.!?…]\s*)([^.!?…]+)/gu,
+    (match: string, separator: string, sentence: string) => {
       const firstLetterIndex = sentence.search(/[\p{L}\p{M}]/u);
 
       if (firstLetterIndex === -1) {
-        return sentence + punctuation;
+        return match;
       }
 
-      const masked = Array.from(sentence)
+      const characters = Array.from(sentence);
+
+      const masked = characters
         .map((character, index) => {
           if (index === firstLetterIndex) {
             return character;
@@ -133,7 +132,7 @@ export function maskLevel3(text: string): string {
         })
         .join("");
 
-      return masked + punctuation;
+      return separator + masked;
     }
   );
 }
