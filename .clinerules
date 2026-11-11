@@ -1,0 +1,37 @@
+‌
+‌
+
+# Instructions Impératives pour l'Agent (Cline)
+
+## 1. Objectif du Projet
+- **Application :** Plateforme de révision de définitions pour les utilisateurs.
+- **Fonctionnalités clés :** Système de Flashcards et Méthode de masquage (Masking method) pour cacher/révéler des portions de définitions.
+- **Stockage :** Persistance des données locale uniquement via `localStorage`.
+
+## 2. Stack Technique Strict (Versions 2026)
+Tu dois impérativement utiliser et respecter la configuration existante avec ces versions modernes :
+- **Framework :** React 19 + TypeScript 6 + Vite 8
+- **Design :** Tailwind CSS v4 (Attention : la configuration se fait via `@theme` dans le CSS, pas de `tailwind.config.js`).
+- **Icônes & Graphiques :** Lucide React & Recharts
+- **State :** React Hooks natifs.
+- **Qualité :** ESLint strict.
+
+## 3. Comportement attendu & Stratégie (OBLIGATOIRE)
+- **Avant chaque action :** Tu dois m'expliquer brièvement ta stratégie en français dans le chat AVANT de créer un fichier ou de lancer une commande dans le terminal. Attends ma validation textuelle ou utilise les outils de réflexion (`High/X-High` effort) pour valider tes choix de structure.
+- **Qualité du code :** Le code doit être maintenable par un humain sans IA. Chaque fonction complexe, hook personnalisé ou composant doit être documenté, typé rigoureusement en TypeScript et commenté en français.
+
+## 4. RÈGLE CRUCIALE : Protection des données Production (Vercel)
+L'application est déjà déployée en production sur Vercel. 
+- **ZÉRO RUPTURE :** Tu ne dois JAMAIS modifier la structure, les clés de stockage ou les schémas des objets dans le `localStorage` d'une manière qui corromprait ou réinitialiserait les données existantes des utilisateurs réels.
+- **Rétrocompatibilité :** Si tu ajoutes une fonctionnalité ou modifies un modèle de données, écris toujours un système de migration ou des valeurs par défaut pour les clés `localStorage` existantes.
+- **Sécurité des données :** Aucune suppression ou réinitialisation
+  du localStorage sans validation explicite.
+- **Tests de rétrocompatibilité :** Vérifier que les anciennes
+  données restent lisibles et intactes après chaque modification.
+- **Périmètre des modifications :** Ne modifier que les fichiers
+  strictement nécessaires à la tâche demandée.
+- **Vérification finale :** Exécuter `npm run build` et
+  `npm run lint` après chaque modification.
+- **Non-régression :** Vérifier que les fonctionnalités existantes continuent de fonctionner après chaque modification. Une compilation réussie ne garantit pas l'absence de régression.
+
+Toute modification touchant aux données persistées doit être rétrocompatible, préserver les données existantes et prévoir une migration réversible lorsque cela est possible. Ne jamais modifier ou supprimer une clé, un champ ou une structure existante sans justification, stratégie de migration et validation préalable.
