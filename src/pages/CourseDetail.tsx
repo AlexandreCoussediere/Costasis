@@ -5,6 +5,7 @@ import {
   EyeOff,
   BookOpen,
 } from "lucide-react";
+import { useState, useEffect } from "react";
 
 import type { Course } from "../types";
 
@@ -19,6 +20,27 @@ function CourseDetail({
   onBack,
   onNavigate,
 }: CourseDetailProps) {
+  const [displayDefinitions, setDisplayDefinitions] = useState<Course["definitions"]>(course.definitions);
+
+  useEffect(() => {
+    setDisplayDefinitions(course.definitions);
+  }, [course.definitions]);
+
+  const shuffleDefinitions = () => {
+    const shuffled = [...displayDefinitions];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    setDisplayDefinitions(shuffled);
+  };
+
+  const [definitionsReversed, setDefinitionsReversed] = useState(false);
+
+  const reverseDefinitions = () => {
+    setDefinitionsReversed(prev => !prev);
+  };
+
   return (
     <div className="max-w-7xl mx-auto">
 
@@ -147,16 +169,32 @@ function CourseDetail({
       <section>
 
         <div className="mb-5">
-          <h2 className="text-xl font-bold">
-            Définitions du cours
-          </h2>
+          <div className="flex justify-between items-center mb-1">
+            <h2 className="text-xl font-bold">Définitions du cours</h2>
 
+            <div className="flex items-center gap-2">
+              <button
+                onClick={shuffleDefinitions}
+                disabled={displayDefinitions.length < 2}
+                className="px-4 py-2 rounded-xl bg-violet-50 text-violet-700 font-semibold border border-violet-200 hover:bg-violet-100 transition disabled:opacity-50"
+              >
+                Mélanger
+              </button>
+
+              <button
+                onClick={reverseDefinitions}
+                className="px-4 py-2 rounded-xl bg-violet-50 text-violet-700 font-semibold border border-violet-200 hover:bg-violet-100 transition"
+              >
+                Inverser
+              </button>
+            </div>
+          </div>
           <p className="text-sm text-slate-500 mt-1">
             Voici toutes les définitions que tu as ajoutées.
           </p>
         </div>
 
-        {course.definitions.length === 0 ? (
+        {displayDefinitions.length === 0 ? (
 
           <div className="bg-white rounded-2xl p-8 text-center text-slate-500">
             Aucune définition dans ce cours.
@@ -166,7 +204,7 @@ function CourseDetail({
 
           <div className="space-y-3">
 
-            {course.definitions.map((definition, index) => (
+            {displayDefinitions.map((definition, index) => (
 
               <div
                 key={definition.id}
@@ -180,13 +218,27 @@ function CourseDetail({
                   </span>
 
                   <div>
-                    <h3 className="font-bold text-slate-800">
-                      {definition.term}
-                    </h3>
-
-                    <p className="text-slate-500 mt-2 leading-relaxed">
-                      {definition.definition}
-                    </p>
+                    {definitionsReversed ? (
+                      <>
+                        <p className="text-slate-500 leading-relaxed">
+                          {definition.definition}
+                        </p>
+                    
+                        <h3 className="font-bold text-slate-800 mt-2">
+                          {definition.term}
+                        </h3>
+                      </>
+                    ) : (
+                      <>
+                        <h3 className="font-bold text-slate-800">
+                          {definition.term}
+                        </h3>
+                    
+                        <p className="text-slate-500 mt-2 leading-relaxed">
+                          {definition.definition}
+                        </p>
+                      </>
+                    )}
                   </div>
 
                 </div>
