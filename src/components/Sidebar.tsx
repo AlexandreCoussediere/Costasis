@@ -25,6 +25,7 @@ function Sidebar({ activePage, onNavigate }: SidebarProps) {
 
   return (
     <aside className="hidden md:flex w-64 bg-white border-r border-slate-100 p-6 flex-col shrink-0">
+
       <div className="flex items-center mb-12">
         <img
           src="/Costasis_logo.svg"
@@ -33,11 +34,17 @@ function Sidebar({ activePage, onNavigate }: SidebarProps) {
         />
       </div>
 
-      <p className="text-xs font-bold text-slate-400 uppercase mb-4">
+      <p
+        id="main-navigation-label"
+        className="text-xs font-bold text-slate-400 uppercase mb-4"
+      >
         Menu principal
       </p>
 
-      <nav className="space-y-2">
+      <nav
+        aria-labelledby="main-navigation-label"
+        className="space-y-2"
+      >
         {navigation.map((item) => {
           const Icon = item.icon;
           const isActive = activePage === item.page;
@@ -45,14 +52,16 @@ function Sidebar({ activePage, onNavigate }: SidebarProps) {
           return (
             <button
               key={item.page}
+              type="button"
               onClick={() => onNavigate(item.page)}
+              aria-current={isActive ? "page" : undefined}
               className={`w-full flex items-center gap-3 p-3 rounded-xl text-left transition ${
                 isActive
                   ? "bg-violet-50 text-violet-700 font-semibold"
                   : "text-slate-600 hover:bg-slate-50"
               }`}
             >
-              <Icon size={20} />
+              <Icon size={20} aria-hidden="true" />
               {item.label}
             </button>
           );
@@ -61,21 +70,31 @@ function Sidebar({ activePage, onNavigate }: SidebarProps) {
 
       <div className="mt-auto">
         <button
+          type="button"
           onClick={() => onNavigate("settings")}
+          aria-current={activePage === "settings" ? "page" : undefined}
           className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 text-slate-600"
         >
-          <Settings size={20} />
+          <Settings size={20} aria-hidden="true" />
           Paramètres
         </button>
 
         <div className="mt-5 p-4 bg-violet-50 rounded-2xl">
-          <Sparkles className="text-violet-600 mb-2" />
-          <p className="font-bold text-sm">Continue à progresser !</p>
+          <Sparkles
+            className="text-violet-600 mb-2"
+            aria-hidden="true"
+          />
+
+          <p className="font-bold text-sm">
+            Continue à progresser !
+          </p>
+
           <p className="text-xs text-slate-500 mt-1">
             Chaque révision compte.
           </p>
         </div>
       </div>
+
     </aside>
   );
 }

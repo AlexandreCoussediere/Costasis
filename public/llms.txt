@@ -1,6 +1,6 @@
 # Costasis
 
-> Costasis is a flashcard and masking method platform for learning and memorizing definitions. URL: https://vercel.app
+> Costasis is a flashcard and masking method platform for learning and memorizing definitions. Official website: https://costasis.vercel.app/
 
 ## Présentation
 Costasis helps students and lifelong learners master definitions through interactive revision techniques. All user data is stored locally in their own browser (Client-side uniquement). The application is static, uses no server-side API keys, and has no backend database.
