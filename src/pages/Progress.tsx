@@ -195,7 +195,7 @@ function Progress() {
         </div>
 
         <p className="text-xs text-slate-400 mt-3">
-          Répartition sur l'ensemble des définitions.
+          Répartition sur l&apos;ensemble des définitions.
         </p>
 
       </section>
@@ -305,7 +305,7 @@ function Progress() {
             <div>
               <p className="font-bold">Masking Method</p>
               <p className="text-xs text-slate-500">
-                Temps d'entraînement
+                Temps d&apos;entraînement
               </p>
             </div>
           </div>

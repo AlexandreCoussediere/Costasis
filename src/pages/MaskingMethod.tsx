@@ -289,7 +289,7 @@ function MaskingMethod({
                   Tu as terminé le niveau 3 !
                 </p>
                 <p className="text-sm mt-1">
-                  Continue à t'entraîner pour améliorer ton score.
+                  Continue à t&apos;entraîner pour améliorer ton score.
                 </p>
               </>
             ) : (
@@ -299,7 +299,7 @@ function MaskingMethod({
                   Le niveau suivant reste verrouillé.
                 </p>
                 <p className="text-sm mt-1">
-                  Obtiens au moins 80 % lors d'un nouvel entraînement complet.
+                  Obtiens au moins 80 % lors d&apos;un nouvel entraînement complet.
                 </p>
               </>
             )}

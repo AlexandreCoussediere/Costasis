@@ -144,7 +144,7 @@ function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
             </h2>
 
             <p>
-              Your learning content remains in your browser's local
+              Your learning content remains in your browser&apos;s local
               storage until you delete it or clear your browser data.
             </p>
 
@@ -184,7 +184,7 @@ function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
 
           <section>
             <h2 className="text-xl font-bold text-slate-800 mb-3">
-              7. Children's Privacy
+              7. Children&apos;s Privacy
             </h2>
 
             <p>

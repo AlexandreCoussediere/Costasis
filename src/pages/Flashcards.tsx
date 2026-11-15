@@ -202,7 +202,7 @@ function Flashcards({ course, onBack }: FlashcardsProps) {
         </h1>
 
         <p className="text-slate-500 mt-3">
-          Toutes tes définitions sont maîtrisées ou n'ont pas encore été évaluées.
+          Toutes tes définitions sont maîtrisées ou n&apos;ont pas encore été évaluées.
         </p>
 
         <div className="flex justify-center gap-3 mt-8">
