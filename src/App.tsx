@@ -298,12 +298,12 @@ function App() {
         </main>
 
         <footer className="px-6 py-4 text-sm text-slate-500 border-t border-slate-100">
-          <button
-            onClick={() => navigate("privacy")}
+          <a
+            href="/privacy-policy"
             className="hover:text-violet-700 transition"
           >
             Privacy Policy
-          </button>
+          </a>
           <span className="mx-2">·</span>
           <span>© {new Date().getFullYear()} Costasis</span>
         </footer>
