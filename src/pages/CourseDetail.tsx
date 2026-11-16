@@ -52,7 +52,7 @@ function CourseDetail({
           className="flex items-center gap-2 text-slate-500 hover:text-violet-600 mb-5 transition"
         >
           <ArrowLeft size={18} />
-          Retour aux cours
+          Retour aux listes
         </button>
 
         <h1 className="text-3xl font-extrabold">

@@ -103,7 +103,7 @@ function Progress() {
       <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
 
         <StatCard
-          title="Cours enregistrés"
+          title="Listes enregistrés"
           value={stats.totalCourses}
           description={`${stats.workedCourses} cours travaillés`}
           icon={BookOpen}

@@ -8,6 +8,7 @@ import CourseDetail from "./pages/CourseDetail";
 import Flashcards from "./pages/Flashcards";
 import MaskingMethod from "./pages/MaskingMethod";
 import Progress from "./pages/Progress";
+import PodcastPage from "./pages/Podcast.tsx"
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import type { Course } from "./types";
 import { getCourses, saveCourses, getStudyTime, saveStudyTime } from "./utils/storage";
@@ -128,6 +129,7 @@ function App() {
             </div>
           )}
           {activePage === "progress" && <Progress />}
+          {activePage === "podcast" && <PodcastPage />}
           {activePage === "settings" && (
             <div>
               <h1 className="text-3xl font-extrabold mb-4">Paramètres</h1>

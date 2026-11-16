@@ -1,10 +1,10 @@
-
 import {
   House,
   BookOpen,
   ChartNoAxesCombined,
   Settings,
   Sparkles,
+  Mic,
 } from "lucide-react";
 
 interface SidebarProps {
@@ -15,17 +15,17 @@ interface SidebarProps {
 function Sidebar({ activePage, onNavigate }: SidebarProps) {
   const navigation = [
     { label: "Accueil", icon: House, page: "dashboard" },
-    { label: "Mes cours", icon: BookOpen, page: "courses" },
+    { label: "Mes définitions", icon: BookOpen, page: "courses" },
     {
       label: "Progression",
       icon: ChartNoAxesCombined,
       page: "progress",
     },
+    { label: "Mes podcasts", icon: Mic, page: "podcast" }, // Icône Mic et correction du nom de la page
   ];
 
   return (
     <aside className="hidden md:flex w-64 bg-white border-r border-slate-100 p-6 flex-col shrink-0">
-
       <div className="flex items-center mb-12">
         <img
           src="/Costasis_logo.svg"
@@ -94,7 +94,6 @@ function Sidebar({ activePage, onNavigate }: SidebarProps) {
           </p>
         </div>
       </div>
-
     </aside>
   );
 }

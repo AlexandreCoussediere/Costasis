@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { BookOpen, Layers, Target } from "lucide-react";
+import { BookOpen, Target } from "lucide-react";
 import type { Course } from "../types";
 import type { CourseProgressStats } from "../utils/progressStats";
 import { getCourses, getStudyTime } from "../utils/storage";
@@ -96,17 +96,9 @@ function Dashboard({
       <section className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-10">
         {[
           {
-            label: "Cours enregistrés",
+            label: "Listes enregistrés",
             value: stats.totalCourses,
             icon: BookOpen,
-          },
-          {
-            label: "Cartes créées",
-            value: courses.reduce(
-              (total, course) => total + course.flashcards.length,
-              0
-            ),
-            icon: Layers,
           },
           {
             label: "Définitions",
@@ -131,11 +123,11 @@ function Dashboard({
       <section>
         <div className="mb-5">
           <h2 className="text-xl font-bold">
-            Cours recommandés pour toi
+            Révisions recommandés pour toi
           </h2>
 
           <p className="text-sm text-slate-500 mt-1">
-            Commence par les cours ayant le plus de définitions à revoir.
+            Commence par les listes ayant le plus de définitions à revoir.
           </p>
         </div>
 

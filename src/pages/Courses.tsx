@@ -169,11 +169,11 @@ function Courses({
           </p>
 
           <h1 className="text-3xl font-extrabold mt-1">
-            Mes cours
+            Mes listes
           </h1>
 
           <p className="text-sm text-slate-500 mt-2">
-            Organise tes définitions et prépare tes révisions.
+            Organise tes listes et prépare tes révisions.
           </p>
         </div>
 
@@ -183,7 +183,7 @@ function Courses({
             className="bg-violet-600 hover:bg-violet-700 text-white px-5 py-3 rounded-xl flex items-center gap-2 font-semibold transition"
           >
             <Plus size={18} />
-            Nouveau cours
+            Nouvelle liste
           </button>
         )}
 
@@ -197,8 +197,8 @@ function Courses({
 
             <h2 className="text-xl font-bold">
               {editingCourse
-                ? "Modifier le cours"
-                : "Créer un cours"}
+                ? "Modifier la liste"
+                : "Créer une liste"}
             </h2>
 
             <button
@@ -220,7 +220,7 @@ function Courses({
             <div>
 
               <label className="block text-sm font-semibold mb-2">
-                Nom du cours
+                Nom de la liste
               </label>
 
               <input
@@ -348,7 +348,7 @@ Membrane plasmique : Enveloppe qui délimite la cellule.`}
           </h2>
 
           <p className="text-slate-500 mt-2">
-            Crée ton premier cours pour commencer à réviser.
+            Crée ta première liste pour commencer à réviser.
           </p>
 
           {!isFormOpen && (
@@ -356,7 +356,7 @@ Membrane plasmique : Enveloppe qui délimite la cellule.`}
               onClick={handleCreate}
               className="mt-6 bg-violet-600 hover:bg-violet-700 text-white px-5 py-3 rounded-xl font-semibold transition"
             >
-              Créer mon premier cours
+              Créer ma première liste
             </button>
           )}
 
