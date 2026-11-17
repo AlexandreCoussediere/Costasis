@@ -1,6 +1,15 @@
-import { useState } from "react";
-import { Mic, PlayCircle, PauseCircle, Upload, Trash2, AlertCircle, Repeat } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import {
+  Mic,
+  PlayCircle,
+  PauseCircle,
+  Upload,
+  Trash2,
+  AlertCircle,
+  Repeat,
+} from "lucide-react";
 import ReactPlayer from "react-player";
+import { get, set } from "idb-keyval";
 
 interface Podcast {
   id: string;
@@ -11,9 +20,19 @@ interface Podcast {
   imageUrl?: string;
 }
 
+interface StoredPodcast {
+  id: string;
+  title: string;
+  description: string;
+  duration: string;
+  audioBlob: Blob;
+  imageUrl?: string;
+}
+
+const PODCAST_STORAGE_KEY = "costasis_podcasts";
+
 function PodcastPage() {
   const [podcasts, setPodcasts] = useState<Podcast[]>([]);
-
   const [currentPodcast, setCurrentPodcast] = useState<Podcast | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [playerKey, setPlayerKey] = useState(0);
@@ -21,6 +40,56 @@ function PodcastPage() {
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
   const [podcastToDelete, setPodcastToDelete] = useState<string | null>(null);
   const [isLoopEnabled, setIsLoopEnabled] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+
+  const objectUrls = useRef<Set<string>>(new Set());
+
+  const createAudioUrl = (blob: Blob) => {
+    const url = URL.createObjectURL(blob);
+    objectUrls.current.add(url);
+    return url;
+  };
+
+  const revokeAudioUrl = (url: string) => {
+    URL.revokeObjectURL(url);
+    objectUrls.current.delete(url);
+  };
+
+  // Charger les podcasts depuis IndexedDB
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadPodcasts = async () => {
+      try {
+        const stored = await get<StoredPodcast[]>(PODCAST_STORAGE_KEY);
+        if (cancelled) return;
+
+        const loadedPodcasts = (stored ?? []).map((podcast) => ({
+          id: podcast.id,
+          title: podcast.title,
+          description: podcast.description,
+          duration: podcast.duration,
+          imageUrl: podcast.imageUrl,
+          audioUrl: createAudioUrl(podcast.audioBlob),
+        }));
+
+        setPodcasts(loadedPodcasts);
+      } catch (error) {
+        console.error("Erreur de chargement des podcasts :", error);
+        alert("Impossible de charger les podcasts sauvegardés.");
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
+    };
+
+    loadPodcasts();
+
+    return () => {
+      cancelled = true;
+      objectUrls.current.forEach((url) => URL.revokeObjectURL(url));
+      objectUrls.current.clear();
+    };
+  }, []);
 
   const playPodcast = (podcast: Podcast) => {
     setCurrentPodcast(podcast);
@@ -29,28 +98,49 @@ function PodcastPage() {
   };
 
   const handleAudioUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      setAudioFile(e.target.files[0]);
-    }
+    const file = e.target.files?.[0];
+
+    if (file) setAudioFile(file);
+
+    e.target.value = "";
   };
 
-  const addPodcast = () => {
+  // Sauvegarder le fichier audio dans IndexedDB
+  const addPodcast = async () => {
     if (!audioFile) {
       alert("Veuillez sélectionner un fichier audio.");
       return;
     }
 
-    const newPodcast: Podcast = {
-      id: Date.now().toString(),
-      title: audioFile.name.replace(/\.[^/.]+$/, ""),
-      description: "Podcast importé par l'utilisateur.",
-      duration: "00:00",
-      audioUrl: URL.createObjectURL(audioFile),
-      imageUrl: undefined,
-    };
+    try {
+      const stored = await get<StoredPodcast[]>(PODCAST_STORAGE_KEY) ?? [];
 
-    setPodcasts([...podcasts, newPodcast]);
-    setAudioFile(null);
+      const newStoredPodcast: StoredPodcast = {
+        id: Date.now().toString(),
+        title: audioFile.name.replace(/\.[^/.]+$/, ""),
+        description: "Podcast importé par l'utilisateur.",
+        duration: "00:00",
+        audioBlob: audioFile,
+      };
+
+      const updatedStored = [...stored, newStoredPodcast];
+
+      await set(PODCAST_STORAGE_KEY, updatedStored);
+
+      const newPodcast: Podcast = {
+        id: newStoredPodcast.id,
+        title: newStoredPodcast.title,
+        description: newStoredPodcast.description,
+        duration: newStoredPodcast.duration,
+        audioUrl: createAudioUrl(audioFile),
+      };
+
+      setPodcasts((prev) => [...prev, newPodcast]);
+      setAudioFile(null);
+    } catch (error) {
+      console.error("Erreur de sauvegarde du podcast :", error);
+      alert("Impossible de sauvegarder ce podcast. Vérifiez l'espace disponible.");
+    }
   };
 
   const confirmDeletePodcast = (id: string) => {
@@ -58,15 +148,36 @@ function PodcastPage() {
     setShowDeleteConfirmation(true);
   };
 
-  const deletePodcast = () => {
-    if (podcastToDelete) {
-      setPodcasts(podcasts.filter((podcast) => podcast.id !== podcastToDelete));
+  // Supprimer le podcast d'IndexedDB
+  const deletePodcast = async () => {
+    if (!podcastToDelete) return;
+
+    try {
+      const stored = await get<StoredPodcast[]>(PODCAST_STORAGE_KEY) ?? [];
+      const updatedStored = stored.filter(
+        (podcast) => podcast.id !== podcastToDelete
+      );
+
+      await set(PODCAST_STORAGE_KEY, updatedStored);
+
+      const podcast = podcasts.find((p) => p.id === podcastToDelete);
+
+      if (podcast) revokeAudioUrl(podcast.audioUrl);
+
+      setPodcasts((prev) =>
+        prev.filter((podcast) => podcast.id !== podcastToDelete)
+      );
+
       if (currentPodcast?.id === podcastToDelete) {
         setCurrentPodcast(null);
         setIsPlaying(false);
       }
+
       setShowDeleteConfirmation(false);
       setPodcastToDelete(null);
+    } catch (error) {
+      console.error("Erreur de suppression du podcast :", error);
+      alert("Impossible de supprimer ce podcast.");
     }
   };
 
@@ -76,7 +187,7 @@ function PodcastPage() {
   };
 
   const toggleLoop = () => {
-    setIsLoopEnabled(!isLoopEnabled);
+    setIsLoopEnabled((prev) => !prev);
   };
 
   return (
@@ -91,9 +202,12 @@ function PodcastPage() {
         Découvrez nos épisodes et apprenez en écoutant ! Vous pouvez aussi importer vos propres fichiers audio.
       </p>
 
-      {/* Bouton pour importer un fichier audio */}
+      {/* Importation */}
       <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-100 mb-8">
-        <h2 className="text-xl font-semibold text-slate-800 mb-4">Importer un nouveau podcast</h2>
+        <h2 className="text-xl font-semibold text-slate-800 mb-4">
+          Importer un nouveau podcast
+        </h2>
+
         <div className="flex items-center gap-2 mb-4">
           <input
             type="file"
@@ -110,6 +224,7 @@ function PodcastPage() {
             {audioFile ? audioFile.name : "Choisir un fichier audio"}
           </label>
         </div>
+
         {audioFile && (
           <button
             onClick={addPodcast}
@@ -122,55 +237,63 @@ function PodcastPage() {
       </div>
 
       {/* Liste des podcasts */}
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {podcasts.map((podcast) => (
-          <div
-            key={podcast.id}
-            className="bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition-shadow border border-slate-100 relative"
-          >
-            <button
-              onClick={() => confirmDeletePodcast(podcast.id)}
-              className="absolute top-2 right-2 text-slate-400 hover:text-red-500 transition-colors"
-              aria-label="Supprimer le podcast"
+      {isLoading ? (
+        <p className="text-slate-500">Chargement des podcasts...</p>
+      ) : podcasts.length === 0 ? (
+        <p className="text-slate-500">Aucun podcast enregistré pour le moment.</p>
+      ) : (
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {podcasts.map((podcast) => (
+            <div
+              key={podcast.id}
+              className="bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition-shadow border border-slate-100 relative"
             >
-              <Trash2 size={16} />
-            </button>
-            <div className="flex items-center gap-4 mb-4">
-              {podcast.imageUrl ? (
-                <img
-                  src={podcast.imageUrl}
-                  alt={podcast.title}
-                  className="w-20 h-20 object-cover rounded-lg"
-                />
-              ) : (
-                <div className="w-20 h-20 bg-violet-100 rounded-lg flex items-center justify-center">
-                  <Mic size={24} className="text-violet-600" />
+              <button
+                onClick={() => confirmDeletePodcast(podcast.id)}
+                className="absolute top-2 right-2 text-slate-400 hover:text-red-500 transition-colors"
+                aria-label="Supprimer le podcast"
+              >
+                <Trash2 size={16} />
+              </button>
+
+              <div className="flex items-center gap-4 mb-4">
+                {podcast.imageUrl ? (
+                  <img
+                    src={podcast.imageUrl}
+                    alt={podcast.title}
+                    className="w-20 h-20 object-cover rounded-lg"
+                  />
+                ) : (
+                  <div className="w-20 h-20 bg-violet-100 rounded-lg flex items-center justify-center">
+                    <Mic size={24} className="text-violet-600" />
+                  </div>
+                )}
+
+                <div>
+                  <h2 className="font-semibold text-lg text-slate-800">
+                    {podcast.title}
+                  </h2>
+                  <p className="text-sm text-slate-500">{podcast.duration}</p>
                 </div>
-              )}
-              <div>
-                <h2 className="font-semibold text-lg text-slate-800">
-                  {podcast.title}
-                </h2>
-                <p className="text-sm text-slate-500">{podcast.duration}</p>
               </div>
+
+              <p className="text-slate-600 mb-4 text-sm">
+                {podcast.description}
+              </p>
+
+              <button
+                onClick={() => playPodcast(podcast)}
+                className="w-full flex items-center justify-center gap-2 p-3 bg-violet-600 text-white rounded-lg hover:bg-violet-700 transition-colors"
+              >
+                <PlayCircle size={20} />
+                Écouter
+              </button>
             </div>
+          ))}
+        </div>
+      )}
 
-            <p className="text-slate-600 mb-4 text-sm">
-              {podcast.description}
-            </p>
-
-            <button
-              onClick={() => playPodcast(podcast)}
-              className="w-full flex items-center justify-center gap-2 p-3 bg-violet-600 text-white rounded-lg hover:bg-violet-700 transition-colors"
-            >
-              <PlayCircle size={20} />
-              Écouter
-            </button>
-          </div>
-        ))}
-      </div>
-
-      {/* Player audio */}
+      {/* Lecteur audio */}
       {currentPodcast && (
         <div className="fixed bottom-6 right-6 bg-white p-4 rounded-xl shadow-lg border border-slate-100 max-w-sm w-full">
           <div className="flex items-center gap-3">
@@ -185,18 +308,23 @@ function PodcastPage() {
                 <Mic size={16} className="text-violet-600" />
               </div>
             )}
+
             <div className="flex-1">
               <p className="text-sm font-medium text-slate-800">
                 {currentPodcast.title}
               </p>
-              <p className="text-xs text-slate-500">{currentPodcast.duration}</p>
+              <p className="text-xs text-slate-500">
+                {currentPodcast.duration}
+              </p>
             </div>
+
             <button
-              onClick={() => setIsPlaying(!isPlaying)}
+              onClick={() => setIsPlaying((prev) => !prev)}
               className="text-violet-600 hover:text-violet-800"
             >
               {isPlaying ? <PauseCircle size={24} /> : <PlayCircle size={24} />}
             </button>
+
             <button
               onClick={toggleLoop}
               className={`text-violet-600 hover:text-violet-800 ${isLoopEnabled ? "bg-violet-100 rounded-full p-1" : ""}`}
@@ -227,11 +355,15 @@ function PodcastPage() {
           <div className="bg-white p-6 rounded-xl shadow-lg max-w-sm w-full">
             <div className="flex items-center gap-2 mb-4">
               <AlertCircle size={24} className="text-red-500" />
-              <h3 className="text-lg font-semibold text-slate-800">Confirmer la suppression</h3>
+              <h3 className="text-lg font-semibold text-slate-800">
+                Confirmer la suppression
+              </h3>
             </div>
+
             <p className="text-slate-600 mb-6">
               Êtes-vous sûr de vouloir supprimer ce podcast ? Cette action est irréversible.
             </p>
+
             <div className="flex gap-3">
               <button
                 onClick={cancelDelete}
@@ -239,6 +371,7 @@ function PodcastPage() {
               >
                 Annuler
               </button>
+
               <button
                 onClick={deletePodcast}
                 className="flex-1 p-3 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
