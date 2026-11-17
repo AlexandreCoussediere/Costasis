@@ -1,4 +1,3 @@
-
 @import "tailwindcss";
 
 * {
@@ -29,4 +28,76 @@ textarea {
 
 button {
   cursor: pointer;
+}
+
+/* Sélecteur de thème */
+.theme-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  color: #475569;
+  background: white;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.theme-option:hover {
+  border-color: #a78bfa;
+}
+
+.theme-option-active {
+  color: #6d28d9;
+  background: #f5f3ff;
+  border: 2px solid #8b5cf6;
+}
+
+/* Thème sombre global */
+html.dark body {
+  background: #111827;
+  color: #e2e8f0;
+}
+
+html.dark [class~="bg-[#F8F7FC]"],
+html.dark [class~="bg-white"] {
+  background-color: #1f2937 !important;
+}
+
+html.dark [class~="bg-slate-50"] {
+  background-color: #273449 !important;
+}
+
+html.dark [class~="bg-slate-100"] {
+  background-color: #374151 !important;
+}
+
+html.dark [class~="text-slate-800"],
+html.dark [class~="text-slate-700"],
+html.dark [class~="text-slate-600"] {
+  color: #e2e8f0 !important;
+}
+
+html.dark [class~="text-slate-500"],
+html.dark [class~="text-slate-400"] {
+  color: #9ca3af !important;
+}
+
+html.dark [class~="border-slate-100"],
+html.dark [class~="border-slate-200"] {
+  border-color: #374151 !important;
+}
+
+html.dark .theme-option {
+  background: #273449;
+  color: #e2e8f0;
+  border-color: #4b5563;
+}
+
+html.dark .theme-option-active {
+  background: #3b2860;
+  color: #c4b5fd;
+  border-color: #8b5cf6;
 }
