@@ -1,11 +1,13 @@
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   BookOpen,
   Clock,
   Target,
   CheckCircle2,
+  Headphones,
   Layers,
+  Music,
   EyeOff,
 } from "lucide-react";
 
@@ -19,6 +21,11 @@ import {
   Tooltip,
   Legend,
 } from "recharts";
+
+import {
+  getPodcastStats,
+  type PodcastStatsSummary,
+} from "../utils/podcastStats";
 
 import { getCourses, getStudyTime } from "../utils/storage";
 import { getProgressStats } from "../utils/progressStats";
@@ -67,6 +74,41 @@ function StatCard({
 function Progress() {
   const [activityDays, setActivityDays] = useState<7 | 30>(7);
 
+    const [podcastStats, setPodcastStats] =
+    useState<PodcastStatsSummary | null>(null);
+
+  const [podcastStatsLoading, setPodcastStatsLoading] =
+    useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadPodcastStats = async () => {
+      try {
+        const result = await getPodcastStats();
+
+        if (!cancelled) {
+          setPodcastStats(result);
+        }
+      } catch (error) {
+        console.error(
+          "Erreur de chargement des statistiques podcasts :",
+          error
+        );
+      } finally {
+        if (!cancelled) {
+          setPodcastStatsLoading(false);
+        }
+      }
+    };
+
+    loadPodcastStats();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const stats = useMemo(() => {
     return getProgressStats(
       getCourses(),
@@ -75,10 +117,20 @@ function Progress() {
     );
   }, [activityDays]);
 
+  const podcastDailyMap = new Map(
+    (podcastStats?.daily ?? []).map((day) => [
+      day.date,
+      day.seconds,
+    ])
+  );
+
   const chartData = stats.activity.map((day) => ({
     date: formatDate(day.date),
     Flashcards: Math.round(day.flashcardsSeconds / 60),
     Masking: Math.round(day.maskingSeconds / 60),
+    Podcasts: Math.round(
+      (podcastDailyMap.get(day.date) ?? 0) / 60
+    ),
   }));
 
   return (
@@ -200,6 +252,196 @@ function Progress() {
 
       </section>
 
+      {/* PROGRESSION DES PODCASTS */}
+      <section className="bg-white rounded-3xl border border-slate-100 p-6 mb-8">
+
+        <div className="flex items-center gap-3 mb-6">
+          <div className="bg-cyan-100 text-cyan-600 p-3 rounded-xl">
+            <Headphones size={24} />
+          </div>
+
+          <div>
+            <h2 className="text-xl font-bold">
+              Progression des podcasts
+            </h2>
+            <p className="text-sm text-slate-500">
+              Ton activité d'écoute réelle.
+            </p>
+          </div>
+        </div>
+
+        {podcastStatsLoading ? (
+          <p className="text-slate-500 py-6">
+            Chargement des statistiques...
+          </p>
+        ) : !podcastStats ? (
+          <p className="text-slate-500 py-6">
+            Impossible de charger les statistiques des podcasts.
+          </p>
+        ) : (
+          <>
+            {/* INDICATEURS */}
+            <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+        
+              <div className="bg-cyan-50 rounded-2xl p-5">
+                <p className="text-sm text-cyan-700">
+                  Temps d'écoute
+                </p>
+                <p className="text-2xl font-extrabold text-cyan-700 mt-2">
+                  {formatTime(podcastStats.totalSeconds)}
+                </p>
+              </div>
+        
+              <div className="bg-violet-50 rounded-2xl p-5">
+                <p className="text-sm text-violet-700">
+                  Podcasts importés
+                </p>
+                <p className="text-2xl font-extrabold text-violet-700 mt-2">
+                  {podcastStats.importedCount}
+                </p>
+              </div>
+        
+              <div className="bg-green-50 rounded-2xl p-5">
+                <p className="text-sm text-green-700">
+                  Podcasts écoutés
+                </p>
+                <p className="text-2xl font-extrabold text-green-700 mt-2">
+                  {podcastStats.listenedCount}
+                </p>
+              </div>
+        
+              <div className="bg-orange-50 rounded-2xl p-5">
+                <p className="text-sm text-orange-700">
+                  Sessions d'écoute
+                </p>
+                <p className="text-2xl font-extrabold text-orange-700 mt-2">
+                  {podcastStats.totalSessions}
+                </p>
+              </div>
+        
+            </div>
+        
+            {/* PERIODE */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-5">
+        
+              <div className="border border-slate-100 rounded-2xl p-4">
+                <p className="text-sm text-slate-500">
+                  Écoute sur 7 jours
+                </p>
+                <p className="text-xl font-bold mt-2">
+                  {formatTime(podcastStats.secondsLast7Days)}
+                </p>
+              </div>
+        
+              <div className="border border-slate-100 rounded-2xl p-4">
+                <p className="text-sm text-slate-500">
+                  Écoute sur 30 jours
+                </p>
+                <p className="text-xl font-bold mt-2">
+                  {formatTime(podcastStats.secondsLast30Days)}
+                </p>
+              </div>
+        
+              <div className="border border-slate-100 rounded-2xl p-4">
+                <p className="text-sm text-slate-500">
+                  Jours avec écoute
+                </p>
+                <p className="text-xl font-bold mt-2">
+                  {podcastStats.activeDays}
+                </p>
+              </div>
+        
+            </div>
+        
+            {/* CLASSEMENT */}
+            <div className="mt-8">
+        
+              <h3 className="font-bold text-lg mb-4">
+                Podcasts les plus écoutés
+              </h3>
+        
+              {podcastStats.mostListened.length === 0 ? (
+                <p className="text-sm text-slate-500 py-4">
+                  Tu n'as pas encore écouté de podcast.
+                </p>
+              ) : (
+                <div className="space-y-4">
+                
+                  {podcastStats.mostListened.slice(0, 5).map(
+                    (podcast, index) => {
+                    
+                      const percentage =
+                        podcastStats.mostListened[0].seconds > 0
+                          ? podcast.seconds /
+                            podcastStats.mostListened[0].seconds * 100
+                          : 0;
+                    
+                      return (
+                        <div key={podcast.id}>
+                        
+                          <div className="flex items-center gap-3 mb-2">
+                      
+                            <div className="bg-cyan-50 text-cyan-600 p-2 rounded-lg">
+                              <Music size={18} />
+                            </div>
+                      
+                            <div className="flex-1 min-w-0">
+                              <p className="font-semibold truncate">
+                                {index + 1}. {podcast.title}
+                              </p>
+                      
+                              <p className="text-xs text-slate-500">
+                                {podcast.sessions} sessions
+                              </p>
+                            </div>
+                      
+                            <p className="font-bold text-cyan-700 text-sm shrink-0">
+                              {formatTime(podcast.seconds)}
+                            </p>
+                      
+                          </div>
+                      
+                          <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
+                            <div
+                              className="h-full bg-cyan-500 rounded-full"
+                              style={{ width: `${percentage}%` }}
+                            />
+                          </div>
+                      
+                        </div>
+                      );
+                    }
+                  )}
+
+                </div>
+              )}
+
+            </div>
+            
+            {/* DERNIERE ECOUTE */}
+            <div className="mt-6 pt-5 border-t border-slate-100">
+            
+              <p className="text-sm text-slate-500">
+                Dernière écoute
+              </p>
+            
+              <p className="font-semibold mt-1">
+                {podcastStats.lastListenedAt
+                  ? new Date(
+                      podcastStats.lastListenedAt
+                    ).toLocaleString("fr-FR", {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    })
+                  : "Aucune écoute enregistrée"}
+              </p>
+                  
+            </div>
+          </>
+        )}
+
+      </section>
+
       {/* ACTIVITE */}
       <section className="bg-white rounded-3xl border border-slate-100 p-6 mb-8">
 
@@ -268,6 +510,13 @@ function Progress() {
                 dataKey="Masking"
                 stackId="a"
                 fill="#f97316"
+                radius={[5, 5, 0, 0]}
+              />
+
+              <Bar
+                dataKey="Podcasts"
+                stackId="a"
+                fill="#06b6d4"
                 radius={[5, 5, 0, 0]}
               />
             </BarChart>
