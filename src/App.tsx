@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Analytics } from "@vercel/analytics/react";
+import { SpeedInsights } from "@vercel/speed-insights/react"
 import Sidebar from "./components/Sidebar";
 import Header from "./components/Header";
 import Dashboard from "./pages/Dashboard";
@@ -215,6 +216,7 @@ function App() {
         </footer>
       </div>
       <Analytics />
+      <SpeedInsights/>
     </div>
   );
 }
