@@ -19,6 +19,7 @@ const getInitialPage = () => window.location.pathname === "/privacy-policy" ? "p
 function App() {
   const [activePage, setActivePage] = useState(getInitialPage);
   const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
+  const [reviewDefinitions, setReviewDefinitions] = useState<Course["definitions"]>([]);
   const [createCourseTrigger, setCreateCourseTrigger] = useState(0);
   const [courses, setCourses] = useState<Course[]>(getCourses);
 
@@ -44,9 +45,41 @@ function App() {
   });
 
   const openCourse = (id: string) => {
-    setCourses(getCourses());
+    const updatedCourses = getCourses();
+    setCourses(updatedCourses);
+    const course = updatedCourses.find(c => c.id === id);
+    if (course) {
+      try {
+        const savedOrder = localStorage.getItem(
+          `costasis_definition_order_${id}`
+        );
+
+        setReviewDefinitions(
+          savedOrder
+            ? JSON.parse(savedOrder)
+            : course.definitions
+        );
+      } catch {
+        setReviewDefinitions(course.definitions);
+      }
+    } else {
+      setReviewDefinitions([]);
+    }
     setSelectedCourseId(id);
     setActivePage("course-detail");
+  };
+
+  const updateReviewDefinitions = (
+    definitions: Course["definitions"]
+  ) => {
+    setReviewDefinitions(definitions);
+
+    if (selectedCourseId) {
+      localStorage.setItem(
+        `costasis_definition_order_${selectedCourseId}`,
+        JSON.stringify(definitions)
+      );
+    }
   };
 
   const handleNewCourse = () => {
@@ -146,13 +179,13 @@ function App() {
             <Courses onOpenCourse={openCourse} createCourseTrigger={createCourseTrigger} />
           )}
           {activePage === "course-detail" && selectedCourse && (
-            <CourseDetail course={selectedCourse} onBack={() => setActivePage("courses")} onNavigate={setActivePage} />
+            <CourseDetail course={selectedCourse} displayDefinitions={reviewDefinitions} onDefinitionsChange={updateReviewDefinitions} onBack={() => setActivePage("courses")} onNavigate={setActivePage} />
           )}
           {activePage === "flashcards" && selectedCourse && (
-            <Flashcards course={selectedCourse} onBack={backToCourse} />
+            <Flashcards course={selectedCourse} definitions={reviewDefinitions} onBack={backToCourse} />
           )}
           {activePage === "masking" && selectedCourse && (
-            <MaskingMethod key={selectedCourse.id} course={selectedCourse} onBack={() => setActivePage("course-detail")} onCourseUpdate={handleCourseUpdate} />
+            <MaskingMethod key={selectedCourse.id} course={selectedCourse} definitions={reviewDefinitions} onBack={() => setActivePage("course-detail")} onCourseUpdate={handleCourseUpdate} />
           )}
           {activePage === "course-detail" && !selectedCourse && (
             <div>

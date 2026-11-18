@@ -16,12 +16,13 @@ import {startStudyTracking, stopStudyTracking,} from "../utils/studyTracking";
 
 interface FlashcardsProps {
   course: Course;
+  definitions: Course["definitions"];
   onBack: () => void;
 }
 
 type StudyMode = "all" | "review";
 
-function Flashcards({ course, onBack }: FlashcardsProps) {
+function Flashcards({ course, definitions, onBack }: FlashcardsProps) {
   const [progressData, setProgressData] = useState<FlashcardProgress[]>(
     () => {
       const savedCourse = getCourses().find((item) => item.id === course.id);
@@ -33,8 +34,6 @@ function Flashcards({ course, onBack }: FlashcardsProps) {
   const [isRevealed, setIsRevealed] = useState(false);
   const [studyMode, setStudyMode] = useState<StudyMode>("all");
   const [sessionAnswered, setSessionAnswered] = useState<string[]>([]);
-
-  const definitions = course.definitions;
 
   const reviewDefinitions = definitions.filter((definition) =>
     progressData.some(

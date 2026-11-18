@@ -11,20 +11,29 @@ import type { Course } from "../types";
 
 interface CourseDetailProps {
   course: Course;
+  displayDefinitions: Course["definitions"];
+  onDefinitionsChange: (definitions: Course["definitions"]) => void;
   onBack: () => void;
   onNavigate: (page: string) => void;
 }
 
 function CourseDetail({
   course,
+  displayDefinitions: sharedDefinitions,
+  onDefinitionsChange,
   onBack,
   onNavigate,
 }: CourseDetailProps) {
-  const [displayDefinitions, setDisplayDefinitions] = useState<Course["definitions"]>(course.definitions);
+  const [displayDefinitions, setDisplayDefinitions] = useState(sharedDefinitions);
+  const [lastSavedDefinitions, setLastSavedDefinitions] =
+    useState<Course["definitions"]>(course.definitions);
 
   useEffect(() => {
-    setDisplayDefinitions(course.definitions);
-  }, [course.definitions]);
+    setDisplayDefinitions(sharedDefinitions);
+    onDefinitionsChange(course.definitions);
+    setLastSavedDefinitions(course.definitions);
+    setDefinitionsReversed(false);
+  }, [course]);
 
   const shuffleDefinitions = () => {
     const shuffled = [...displayDefinitions];
@@ -33,12 +42,27 @@ function CourseDetail({
       [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
     }
     setDisplayDefinitions(shuffled);
+    onDefinitionsChange(shuffled);
   };
 
   const [definitionsReversed, setDefinitionsReversed] = useState(false);
 
   const reverseDefinitions = () => {
-    setDefinitionsReversed(prev => !prev);
+    const swapped = displayDefinitions.map((definition) => ({
+      ...definition,
+      term: definition.definition,
+      definition: definition.term,
+    }));
+
+    setDisplayDefinitions(swapped);
+    onDefinitionsChange(swapped);
+    setDefinitionsReversed(false);
+  };
+
+  const restoreLastSavedDefinitions = () => {
+    setDisplayDefinitions([...lastSavedDefinitions]);
+    onDefinitionsChange([...lastSavedDefinitions]);
+    setDefinitionsReversed(false);
   };
 
   return (
@@ -187,6 +211,14 @@ function CourseDetail({
               >
                 Inverser
               </button>
+
+              <button
+                onClick={restoreLastSavedDefinitions}
+                className="px-4 py-2 rounded-xl bg-green-50 text-green-700 font-semibold border border-green-200 hover:bg-green-100 transition"
+              >
+                Dernière création / modification
+              </button>
+
             </div>
           </div>
           <p className="text-sm text-slate-500 mt-1">

@@ -31,6 +31,7 @@ import {
 
 interface MaskingMethodProps {
   course: Course;
+  definitions: Course["definitions"];
   onBack: () => void;
   onCourseUpdate: (course: Course) => void;
 }
@@ -71,6 +72,7 @@ function getInitialProgress(): MaskingProgress {
 
 function MaskingMethod({
   course,
+  definitions,
   onBack,
   onCourseUpdate,
 }: MaskingMethodProps) {
@@ -85,7 +87,7 @@ function MaskingMethod({
   const [answers, setAnswers] = useState<boolean[]>([]);
   const [finished, setFinished] = useState(false);
 
-  const currentDefinition = course.definitions[currentIndex];
+  const currentDefinition = definitions[currentIndex];
 
   const detectedWords = useMemo(() => {
     if (!currentDefinition) return [];
@@ -108,7 +110,7 @@ function MaskingMethod({
 
   // Gestion automatique du temps de révision
   useEffect(() => {
-    if (finished || course.definitions.length === 0) {
+    if (finished || definitions.length === 0) {
       stopStudyTracking();
       return;
     }
@@ -118,14 +120,14 @@ function MaskingMethod({
     return () => {
       stopStudyTracking();
     };
-  }, [course.id, course.definitions.length, finished]);
+  }, [course.id, definitions.length, finished]);
 
   const handleEvaluate = (success: boolean) => {
     const updatedAnswers = [...answers, success];
 
     setAnswers(updatedAnswers);
 
-    if (currentIndex < course.definitions.length - 1) {
+    if (currentIndex < definitions.length - 1) {
       setCurrentIndex((previous) => previous + 1);
       return;
     }
@@ -135,7 +137,7 @@ function MaskingMethod({
 
   const finishSession = (sessionAnswers: boolean[]) => {
     const successfulDefinitions = sessionAnswers.filter(Boolean).length;
-    const totalDefinitions = course.definitions.length;
+    const totalDefinitions = definitions.length;
 
     const finalScore = Math.round(
       (successfulDefinitions / totalDefinitions) * 100
@@ -195,7 +197,7 @@ function MaskingMethod({
     setFinished(false);
     setRevealed(false);
     setHiddenWords(
-      detectComplexWords(course.definitions[0]?.definition ?? "")
+      detectComplexWords(definitions[0]?.definition ?? "")
     );
   };
 
@@ -209,7 +211,7 @@ function MaskingMethod({
     setRevealed(false);
   };
 
-  if (course.definitions.length === 0) {
+  if (definitions.length === 0) {
     return (
       <div className="max-w-3xl mx-auto py-16 text-center">
         <EyeOff size={44} className="mx-auto text-orange-500 mb-5" />
@@ -230,7 +232,7 @@ function MaskingMethod({
   if (finished) {
     const successful = answers.filter(Boolean).length;
     const finalScore = Math.round(
-      (successful / course.definitions.length) * 100
+      (successful / definitions.length) * 100
     );
 
     const unlocked = finalScore >= 80 && selectedLevel < 3;
@@ -263,7 +265,7 @@ function MaskingMethod({
               {finalScore}%
             </p>
             <p className="text-slate-500 mt-2">
-              {successful} réussite(s) sur {course.definitions.length}
+              {successful} réussite(s) sur {definitions.length}
             </p>
           </div>
 
@@ -404,11 +406,11 @@ function MaskingMethod({
       <div className="bg-white border border-slate-100 rounded-2xl p-5 mb-5">
         <div className="flex justify-between text-sm mb-3">
           <span className="font-semibold text-slate-700">
-            Définition {currentIndex + 1} sur {course.definitions.length}
+            Définition {currentIndex + 1} sur {definitions.length}
           </span>
           <span className="text-slate-500">
             {Math.round(
-              ((currentIndex + 1) / course.definitions.length) * 100
+              ((currentIndex + 1) / definitions.length) * 100
             )}%
           </span>
         </div>
@@ -418,7 +420,7 @@ function MaskingMethod({
             className="h-full bg-orange-500 rounded-full transition-all"
             style={{
               width: `${
-                ((currentIndex + 1) / course.definitions.length) * 100
+                ((currentIndex + 1) / definitions.length) * 100
               }%`,
             }}
           />
