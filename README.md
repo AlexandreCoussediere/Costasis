@@ -120,7 +120,7 @@ Les variables secrètes doivent être configurées dans Vercel et non ajoutées 
 
 La politique de confidentialité disponible dans l’application décrit les données concernées :
 
-- [https://costasis.vercel.app/privacy](https://costasis.vercel.app/privacy)
+- [https://costasis.vercel.app/privacy-policy](https://costasis.vercel.app/privacy-policy)
 
 > Vérifiez l’adresse effective de cette page avant publication finale si le routage du projet utilise une autre URL.
 
