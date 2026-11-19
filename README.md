@@ -137,12 +137,6 @@ La politique de confidentialité disponible dans l’application décrit les don
 - guide de contribution ;
 - sauvegarde et restauration plus robustes.
 
-## Licence
-
-Aucune licence n’est actuellement définie. Sans licence explicite, les droits de réutilisation, modification et redistribution du code ne sont pas automatiquement accordés.
-
-Avant une publication open source complète, choisissez une licence adaptée au projet.
-
 ## Auteur
 
 **Alexandre Coussediere**
@@ -151,8 +145,6 @@ Avant une publication open source complète, choisissez une licence adaptée au 
 - Application : [costasis.vercel.app](https://costasis.vercel.app)
 
 ## Contributions
-
-Une politique de contribution n’est pas encore définie.
 
 Pour signaler un problème :
 
