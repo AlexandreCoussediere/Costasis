@@ -125,7 +125,7 @@ function Settings({
 
         <p className="text-sm text-slate-500 mb-4">
           Grâce aux flashcards, à la méthode du masquage et au
-          suivi de progression, Costasis t'accompagne dans ton
+          suivi de progression, Costasis t`&apos;`accompagne dans ton
           apprentissage.
         </p>
 

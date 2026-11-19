@@ -190,7 +190,7 @@ function App() {
           )}
           {activePage === "course-detail" && !selectedCourse && (
             <div>
-              <p className="text-slate-500 mb-4">Ce cours n'existe plus.</p>
+              <p className="text-slate-500 mb-4">Ce cours n`&apos;`existe plus.</p>
               <button onClick={() => navigate("courses")} className="text-violet-700 font-semibold">Retour aux cours</button>
             </div>
           )}
@@ -213,6 +213,8 @@ function App() {
           <a href="/privacy-policy" className="hover:text-violet-700 transition">Privacy Policy</a>
           <span className="mx-2">·</span>
           <span>© {new Date().getFullYear()} Costasis</span>
+           <span className="mx-2">·</span>
+           <span>Ce projet inclut du code sous licence CC BY-NC 4.0 par Alexandre Coussediere (https://github.com/AlexandreCoussediere/Costasis)</span>
         </footer>
       </div>
       <Analytics />

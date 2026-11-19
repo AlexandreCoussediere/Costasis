@@ -265,7 +265,7 @@ function Progress() {
               Progression des podcasts
             </h2>
             <p className="text-sm text-slate-500">
-              Ton activité d'écoute réelle.
+              Ton activité d`&apos;`écoute réelle.
             </p>
           </div>
         </div>
@@ -285,7 +285,7 @@ function Progress() {
         
               <div className="bg-cyan-50 rounded-2xl p-5">
                 <p className="text-sm text-cyan-700">
-                  Temps d'écoute
+                  Temps d`&apos;`écoute
                 </p>
                 <p className="text-2xl font-extrabold text-cyan-700 mt-2">
                   {formatTime(podcastStats.totalSeconds)}
@@ -312,7 +312,7 @@ function Progress() {
         
               <div className="bg-orange-50 rounded-2xl p-5">
                 <p className="text-sm text-orange-700">
-                  Sessions d'écoute
+                  Sessions d`&apos;`écoute
                 </p>
                 <p className="text-2xl font-extrabold text-orange-700 mt-2">
                   {podcastStats.totalSessions}
@@ -362,7 +362,7 @@ function Progress() {
         
               {podcastStats.mostListened.length === 0 ? (
                 <p className="text-sm text-slate-500 py-4">
-                  Tu n'as pas encore écouté de podcast.
+                  Tu n`&apos;`as pas encore écouté de podcast.
                 </p>
               ) : (
                 <div className="space-y-4">
