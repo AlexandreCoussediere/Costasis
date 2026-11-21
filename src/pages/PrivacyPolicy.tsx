@@ -234,7 +234,7 @@ function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
 
       <footer className="text-center text-sm text-slate-400 py-8">
         © 2026 Costasis. All rights reserved.
-         <span> · Ce projet inclut du code sous licence CC BY-NC 4.0 par Alexandre Coussediere (https://github.com/AlexandreCoussediere/Costasis)</span>
+         <span> · Ce projet a été crée par Alexandre Coussediere (https://github.com/AlexandreCoussediere/Costasis)</span>
       </footer>
 
     </div>
