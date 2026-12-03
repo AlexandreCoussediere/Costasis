@@ -10,11 +10,11 @@ function Header({ onNewCourse }: HeaderProps) {
     <header className="flex flex-col items-start pt-10 mb-10 gap-6 pl-10">
       <div className="text-left">
         <p className="text-sm text-slate-500">
-          Ton espace de révision
+          🎄 Ton espace de révision 🎄
         </p>
 
         <h1 className="text-3xl font-extrabold mt-2">
-          Bonjour et bienvenue ! 👋
+          Bonjour et bienvenue ! 👋🎅🏻👋
         </h1>
       </div>
 
