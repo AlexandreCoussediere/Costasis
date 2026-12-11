@@ -5,6 +5,8 @@ import {
   Settings,
   Sparkles,
   Mic,
+  Layers,
+  Folder,
 } from "lucide-react";
 
 interface SidebarProps {
@@ -16,6 +18,8 @@ function Sidebar({ activePage, onNavigate }: SidebarProps) {
   const navigation = [
     { label: "Accueil", icon: House, page: "dashboard" },
     { label: "Mes définitions", icon: BookOpen, page: "courses" },
+    { label: "Dossiers", icon: Folder, page: "folders" },
+    { label: "Mes flashcards", icon: Layers, page: "my-flashcards" },
     {
       label: "Progression",
       icon: ChartNoAxesCombined,

@@ -84,6 +84,30 @@ export function getStudyTime(): StudyTimeData {
   }
 }
 
+// =====================================
+// FLASHCARDS LIBRES (type Quizlet)
+// Ré-exportés ici pour l'import/export global des paramètres.
+// =====================================
+
+export {
+  getQuizFlashcards,
+  saveQuizFlashcards,
+  sanitizeQuizFlashcards,
+} from "./quizFlashcards";
+export type { QuizFlashcard } from "../types";
+
+// =====================================
+// DOSSIERS
+// Ré-exportés ici pour l'import/export global des paramètres.
+// =====================================
+
+export {
+  getFolders,
+  saveFolders,
+  sanitizeFolders,
+} from "./folders";
+export type { StudyFolder, FolderItemKind } from "../types";
+
 export function saveStudyTime(data: StudyTimeData): void {
   try {
     localStorage.setItem(

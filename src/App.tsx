@@ -7,13 +7,15 @@ import Dashboard from "./pages/Dashboard";
 import Courses from "./pages/Courses";
 import CourseDetail from "./pages/CourseDetail";
 import Flashcards from "./pages/Flashcards";
+import QuizFlashcards from "./pages/QuizFlashcards";
+import Folders from "./pages/Folders";
 import MaskingMethod from "./pages/MaskingMethod";
 import Progress from "./pages/Progress";
 import PodcastPage from "./pages/Podcast.tsx"
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import Settings, { type ThemeMode } from "./pages/Settings";
 import type { Course } from "./types";
-import { getCourses, saveCourses, getStudyTime, saveStudyTime } from "./utils/storage";
+import { getCourses, saveCourses, getStudyTime, saveStudyTime, getQuizFlashcards, saveQuizFlashcards, sanitizeQuizFlashcards, getFolders, saveFolders, sanitizeFolders } from "./utils/storage";
 
 const getInitialPage = () => window.location.pathname === "/privacy-policy" ? "privacy" : "dashboard";
 
@@ -103,7 +105,7 @@ function App() {
   };
 
   const handleExport = () => {
-    const data = { courses: getCourses(), studyTime: getStudyTime() };
+    const data = { courses: getCourses(), studyTime: getStudyTime(), quizFlashcards: getQuizFlashcards(), folders: getFolders() };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -126,6 +128,14 @@ function App() {
 
       if (imported.studyTime) {
         saveStudyTime(imported.studyTime);
+      }
+
+      if (Array.isArray(imported.quizFlashcards)) {
+        saveQuizFlashcards(sanitizeQuizFlashcards(imported.quizFlashcards));
+      }
+
+      if (Array.isArray(imported.folders)) {
+        saveFolders(sanitizeFolders(imported.folders));
       }
     } catch {
       alert("Invalid export file");
@@ -178,6 +188,12 @@ function App() {
           )}
           {activePage === "courses" && (
             <Courses onOpenCourse={openCourse} createCourseTrigger={createCourseTrigger} />
+          )}
+          {activePage === "my-flashcards" && (
+            <QuizFlashcards key={activePage} />
+          )}
+          {activePage === "folders" && (
+            <Folders onOpenCourse={openCourse} onNavigate={navigate} />
           )}
           {activePage === "course-detail" && selectedCourse && (
             <CourseDetail course={selectedCourse} displayDefinitions={reviewDefinitions} onDefinitionsChange={updateReviewDefinitions} onBack={() => setActivePage("courses")} onNavigate={setActivePage} />

@@ -13,6 +13,16 @@ export interface Flashcard {
   knownCount: number;
 }
 
+// Flashcard libre (type Quizlet), indépendante des définitions des cours.
+// front = recto, back = verso
+export interface QuizFlashcard {
+  id: string;
+  front: string;
+  back: string;
+  starred?: boolean;
+  createdAt: string;
+}
+
 export interface FlashcardProgress {
   definitionId: string;
   status: "known" | "review" | "unseen";
@@ -67,6 +77,26 @@ export interface Course {
 
   // Progression de la Masking Method
   maskingProgress?: MaskingProgress;
+}
+
+// =====================================
+// DOSSIERS
+// Un dossier regroupe des références vers des éléments existants
+// (listes de définitions, flashcards libres, podcasts) sans les dupliquer :
+// un même élément peut être présent dans plusieurs dossiers.
+// =====================================
+
+export type FolderItemKind = "course" | "quizFlashcard" | "podcast";
+
+export interface StudyFolder {
+  id: string;
+  name: string;
+  description: string;
+  courseIds: string[];
+  quizFlashcardIds: string[];
+  podcastIds: string[];
+  createdAt: string;
+  updatedAt: string;
 }
 
 // =====================================

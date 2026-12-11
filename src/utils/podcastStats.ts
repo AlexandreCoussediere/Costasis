@@ -1,31 +1,13 @@
 
 import { get } from "idb-keyval";
 
-const PODCAST_STORAGE_KEY = "costasis_podcasts";
-const PODCAST_STATS_KEY = "costasis_podcast_stats";
-
-interface StoredPodcast {
-  id: string;
-  title: string;
-  description: string;
-  duration: string;
-  audioBlob: Blob;
-  imageUrl?: string;
-}
-
-interface DailyListening {
-  date: string;
-  seconds: number;
-}
-
-interface PodcastListeningStats {
-  totalSeconds: number;
-  sessions: number;
-  lastListenedAt: string | null;
-  daily: DailyListening[];
-}
-
-type ListeningStats = Record<string, PodcastListeningStats>;
+import {
+  PODCAST_STATS_KEY,
+  PODCAST_STORAGE_KEY,
+  type ListeningStats,
+  type PodcastListeningStats,
+  type StoredPodcast,
+} from "./podcasts";
 
 export interface PodcastStatsSummary {
   importedCount: number;

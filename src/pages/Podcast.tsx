@@ -10,41 +10,14 @@ import {
 } from "lucide-react";
 import { get, set } from "idb-keyval";
 
-interface Podcast {
-  id: string;
-  title: string;
-  description: string;
-  duration: string;
-  audioUrl: string;
-  imageUrl?: string;
-}
-
-interface StoredPodcast {
-  id: string;
-  title: string;
-  description: string;
-  duration: string;
-  audioBlob: Blob;
-  imageUrl?: string;
-}
-
-interface DailyListening {
-  date: string;
-  seconds: number;
-}
-
-interface PodcastListeningStats {
-  totalSeconds: number;
-  sessions: number;
-  lastListenedAt: string | null;
-  daily: DailyListening[];
-}
-
-type ListeningStats = Record<string, PodcastListeningStats>;
-
-const PODCAST_STATS_KEY = "costasis_podcast_stats";
-
-const PODCAST_STORAGE_KEY = "costasis_podcasts";
+import {
+  PODCAST_STATS_KEY,
+  PODCAST_STORAGE_KEY,
+  type ListeningStats,
+  type Podcast,
+  type PodcastListeningStats,
+  type StoredPodcast,
+} from "../utils/podcasts";
 
 function PodcastPage() {
   const [podcasts, setPodcasts] = useState<Podcast[]>([]);
