@@ -25,9 +25,11 @@ import type {
   FolderItemKind,
   QuizFlashcard,
   StudyFolder,
+  Text,
 } from "../types";
 import { getCourses } from "../utils/storage";
 import { getQuizFlashcards } from "../utils/quizFlashcards";
+import { getTexts } from "../utils/storage";
 import {
   createStudyFolder,
   getFolders,
@@ -52,16 +54,18 @@ interface FolderFormState {
   description: string;
 }
 
-const FIELD_FOR_KIND: Record<FolderItemKind, "courseIds" | "quizFlashcardIds" | "podcastIds"> = {
+const FIELD_FOR_KIND: Record<FolderItemKind, "courseIds" | "quizFlashcardIds" | "podcastIds" | "textIds"> = {
   course: "courseIds",
   quizFlashcard: "quizFlashcardIds",
   podcast: "podcastIds",
+  text: "textIds",
 };
 
 const KIND_SINGULAR: Record<FolderItemKind, string> = {
   course: "cette liste",
   quizFlashcard: "cette flashcard",
   podcast: "ce podcast",
+  text: "ce texte",
 };
 
 function formatDate(iso: string): string {
@@ -92,6 +96,7 @@ function Folders({ onOpenCourse, onNavigate }: FoldersProps) {
   const [podcastsStatus, setPodcastsStatus] = useState<
     "loading" | "ready" | "error"
   >("loading");
+  const [texts] = useState<Text[]>(getTexts);
 
   const [isCreating, setIsCreating] = useState(false);
   const [editingFolder, setEditingFolder] = useState<StudyFolder | null>(
@@ -117,6 +122,7 @@ function Folders({ onOpenCourse, onNavigate }: FoldersProps) {
   const [draftCourseIds, setDraftCourseIds] = useState<string[]>([]);
   const [draftQuizIds, setDraftQuizIds] = useState<string[]>([]);
   const [draftPodcastIds, setDraftPodcastIds] = useState<string[]>([]);
+  const [draftTextIds, setDraftTextIds] = useState<string[]>([]);
 
   const selectedFolder =
     folders.find((folder) => folder.id === selectedFolderId) ?? null;
@@ -195,6 +201,10 @@ function Folders({ onOpenCourse, onNavigate }: FoldersProps) {
     () => new Map(podcasts.map((podcast) => [podcast.id, podcast])),
     [podcasts]
   );
+  const textById = useMemo(
+    () => new Map(texts.map((text) => [text.id, text])),
+    [texts]
+  );
 
   const resolvedFor = (folder: StudyFolder) => ({
     courses: folder.courseIds
@@ -216,6 +226,10 @@ function Folders({ onOpenCourse, onNavigate }: FoldersProps) {
       podcastsStatus === "ready"
         ? folder.podcastIds.filter((id) => !podcastById.has(id)).length
         : 0,
+    folderTexts: folder.textIds
+      .map((id) => textById.get(id))
+      .filter((text) => text !== undefined),
+    missingTexts: folder.textIds.filter((id) => !textById.has(id)).length,
   });
 
   // --- Mise à jour d'un dossier (avec date de modification) ---
@@ -243,6 +257,8 @@ function Folders({ onOpenCourse, onNavigate }: FoldersProps) {
         setDraftQuizIds((previous) => toggleId(previous, id));
       if (kind === "podcast")
         setDraftPodcastIds((previous) => toggleId(previous, id));
+      if (kind === "text")
+        setDraftTextIds((previous) => toggleId(previous, id));
       return;
     }
 
@@ -265,9 +281,13 @@ function Folders({ onOpenCourse, onNavigate }: FoldersProps) {
           ? isDraft
             ? draftQuizIds
             : (selectedFolder?.quizFlashcardIds ?? [])
-          : isDraft
-            ? draftPodcastIds
-            : (selectedFolder?.podcastIds ?? []);
+          : kind === "podcast"
+            ? isDraft
+              ? draftPodcastIds
+              : (selectedFolder?.podcastIds ?? [])
+            : isDraft
+              ? draftTextIds
+              : (selectedFolder?.textIds ?? []);
 
     return ids.includes(id);
   };
@@ -286,6 +306,7 @@ function Folders({ onOpenCourse, onNavigate }: FoldersProps) {
     setDraftCourseIds([]);
     setDraftQuizIds([]);
     setDraftPodcastIds([]);
+    setDraftTextIds([]);
     setFormError(null);
     setIsCreating(false);
     setEditingFolder(null);
@@ -324,12 +345,14 @@ function Folders({ onOpenCourse, onNavigate }: FoldersProps) {
         courseIds: draftCourseIds,
         quizFlashcardIds: draftQuizIds,
         podcastIds: draftPodcastIds,
+        textIds: draftTextIds,
       });
     } else {
       const folder = createStudyFolder(name, form.description.trim());
       folder.courseIds = draftCourseIds;
       folder.quizFlashcardIds = draftQuizIds;
       folder.podcastIds = draftPodcastIds;
+      folder.textIds = draftTextIds;
       setFolders((previous) => [...previous, folder]);
     }
 
@@ -612,6 +635,21 @@ function Folders({ onOpenCourse, onNavigate }: FoldersProps) {
                       podcast.id,
                       podcast.title,
                       podcast.description
+                    )
+                  )
+                : null
+            )}
+
+            {pickerSection(
+              "Textes",
+              "Aucun texte pour le moment. Crée-en dans « Mes textes ».",
+              texts.length > 0
+                ? texts.map((text) =>
+                    checkboxRow(
+                      "text",
+                      text.id,
+                      text.title,
+                      `${text.content.length} caractère(s)`
                     )
                   )
                 : null

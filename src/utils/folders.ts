@@ -6,7 +6,7 @@ const FOLDERS_STORAGE_KEY = "costasis_folders_v1";
 // =====================================
 // STOCKAGE DES DOSSIERS
 // Les dossiers ne contiennent que des identifiants (références)
-// vers les cours, flashcards libres et podcasts existants.
+// vers les cours, flashcards libres, podcasts et textes existants.
 // =====================================
 
 function uniqueIds(value: unknown): string[] {
@@ -50,6 +50,7 @@ export function sanitizeFolders(value: unknown): StudyFolder[] {
     courseIds: uniqueIds(folder.courseIds),
     quizFlashcardIds: uniqueIds(folder.quizFlashcardIds),
     podcastIds: uniqueIds(folder.podcastIds),
+    textIds: uniqueIds(folder.textIds),
     createdAt: validDate(folder.createdAt),
     updatedAt: validDate(folder.updatedAt),
   }));
@@ -92,6 +93,7 @@ export function createStudyFolder(
     courseIds: [],
     quizFlashcardIds: [],
     podcastIds: [],
+    textIds: [],
     createdAt: now,
     updatedAt: now,
   };

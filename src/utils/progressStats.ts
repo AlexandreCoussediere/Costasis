@@ -3,6 +3,7 @@ import type {
   Course,
   StudyTimeData,
   MaskingLevel,
+  Text,
 } from "../types";
 
 // =====================================
@@ -58,6 +59,15 @@ export interface ProgressStats {
   totalSeconds: number;
   flashcardsSeconds: number;
   maskingSeconds: number;
+
+  // Statistiques des textes
+  totalTexts: number;
+  workedTexts: number;
+  totalTextMaskingSessions: number;
+  textMaskingBestScore: number | null;
+  textMaskingAverageScore: number | null;
+  textMaskingLastScore: number | null;
+  textMaskingSeconds: number;
 
   courses: CourseProgressStats[];
   activity: DailyProgressStats[];
@@ -229,7 +239,8 @@ function getCourseStats(
 export function getProgressStats(
   courses: Course[],
   studyTime: StudyTimeData,
-  activityDays: 7 | 30 = 7
+  activityDays: 7 | 30 = 7,
+  texts: Text[] = []
 ): ProgressStats {
   const courseStats = courses.map((course) =>
     getCourseStats(course, studyTime)
@@ -322,6 +333,53 @@ export function getProgressStats(
         )
       : 0;
 
+  // Statistiques des textes
+  const workedTexts = texts.filter(
+    (text) =>
+      (text.maskingProgress?.sessions.length ?? 0) > 0
+  ).length;
+
+  const allTextMaskingSessions = texts.flatMap(
+    (text) => text.maskingProgress?.sessions ?? []
+  );
+
+  const validTextMaskingSessions = allTextMaskingSessions.filter(
+    (session) =>
+      Number.isFinite(session.score) &&
+      session.score >= 0 &&
+      session.score <= 100
+  );
+
+  const textMaskingBestScore =
+    validTextMaskingSessions.length > 0
+      ? Math.max(...validTextMaskingSessions.map((s) => s.score))
+      : null;
+
+  const textMaskingAverageScore =
+    validTextMaskingSessions.length > 0
+      ? Math.round(
+          validTextMaskingSessions.reduce(
+            (total, session) => total + session.score,
+            0
+          ) / validTextMaskingSessions.length
+        )
+      : null;
+
+  const latestTextSession = [...validTextMaskingSessions].sort(
+    (a, b) => b.date.localeCompare(a.date)
+  )[0];
+
+  const textMaskingLastScore = latestTextSession?.score ?? null;
+
+  // Temps passé sur les textes (étudié via le masking sur l'ID du texte)
+  const textMaskingSeconds = studyTime.days.reduce(
+    (total, day) => {
+      const textDay = texts.find((t) => t.id === day.courseId);
+      return textDay ? total + day.maskingSeconds : total;
+    },
+    0
+  );
+
   // Activité quotidienne sur les 7 ou 30 derniers jours
   const today = new Date();
 
@@ -382,6 +440,14 @@ export function getProgressStats(
     totalSeconds,
     flashcardsSeconds,
     maskingSeconds,
+
+    totalTexts: texts.length,
+    workedTexts,
+    totalTextMaskingSessions: allTextMaskingSessions.length,
+    textMaskingBestScore,
+    textMaskingAverageScore,
+    textMaskingLastScore,
+    textMaskingSeconds,
 
     courses: courseStats,
     activity,

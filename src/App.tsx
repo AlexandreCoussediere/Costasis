@@ -8,27 +8,32 @@ import Courses from "./pages/Courses";
 import CourseDetail from "./pages/CourseDetail";
 import Flashcards from "./pages/Flashcards";
 import QuizFlashcards from "./pages/QuizFlashcards";
+import Texts from "./pages/Texts";
+import TextMasking from "./pages/TextMasking";
 import Folders from "./pages/Folders";
 import MaskingMethod from "./pages/MaskingMethod";
 import Progress from "./pages/Progress";
 import PodcastPage from "./pages/Podcast.tsx"
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import Settings, { type ThemeMode } from "./pages/Settings";
-import type { Course } from "./types";
-import { getCourses, saveCourses, getStudyTime, saveStudyTime, getQuizFlashcards, saveQuizFlashcards, sanitizeQuizFlashcards, getFolders, saveFolders, sanitizeFolders } from "./utils/storage";
+import type { Course, Text } from "./types";
+import { getCourses, saveCourses, getStudyTime, saveStudyTime, getQuizFlashcards, saveQuizFlashcards, sanitizeQuizFlashcards, getFolders, saveFolders, sanitizeFolders, getTexts, saveTexts, sanitizeTexts } from "./utils/storage";
 
 const getInitialPage = () => window.location.pathname === "/privacy-policy" ? "privacy" : "dashboard";
 
 function App() {
   const [activePage, setActivePage] = useState(getInitialPage);
   const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
+  const [selectedTextId, setSelectedTextId] = useState<string | null>(null);
   const [reviewDefinitions, setReviewDefinitions] = useState<Course["definitions"]>([]);
   const [createCourseTrigger, setCreateCourseTrigger] = useState(0);
   const [courses, setCourses] = useState<Course[]>(getCourses);
+  const [texts, setTexts] = useState<Text[]>(getTexts);
 
   const navigate = (page: string) => {
     setActivePage(page);
     setSelectedCourseId(null);
+    setSelectedTextId(null);
     const url = page === "privacy" ? "/privacy-policy" : "/";
     window.history.pushState({}, "", url);
   };
@@ -72,6 +77,13 @@ function App() {
     setActivePage("course-detail");
   };
 
+  const openText = (id: string) => {
+    setSelectedTextId(id);
+    setActivePage("text-masking");
+  };
+
+  const selectedText = texts.find(t => t.id === selectedTextId);
+
   const updateReviewDefinitions = (
     definitions: Course["definitions"]
   ) => {
@@ -104,8 +116,27 @@ function App() {
     });
   };
 
+  // Auto-save texts
+  useEffect(() => {
+    saveTexts(texts);
+  }, [texts]);
+
+  const handleTextUpdate = (updated: Text) => {
+    setTexts(prev => {
+      const upd = prev.map(t => t.id === updated.id ? updated : t);
+      saveTexts(upd);
+      return upd;
+    });
+  };
+
   const handleExport = () => {
-    const data = { courses: getCourses(), studyTime: getStudyTime(), quizFlashcards: getQuizFlashcards(), folders: getFolders() };
+    const data = {
+      courses: getCourses(),
+      studyTime: getStudyTime(),
+      quizFlashcards: getQuizFlashcards(),
+      folders: getFolders(),
+      texts: getTexts(),
+    };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -137,6 +168,11 @@ function App() {
       if (Array.isArray(imported.folders)) {
         saveFolders(sanitizeFolders(imported.folders));
       }
+
+      if (Array.isArray(imported.texts)) {
+        saveTexts(sanitizeTexts(imported.texts));
+        setTexts(sanitizeTexts(imported.texts));
+      }
     } catch {
       alert("Invalid export file");
     }
@@ -146,6 +182,7 @@ function App() {
     const onPop = () => {
       setActivePage(window.location.pathname === "/privacy-policy" ? "privacy" : "dashboard");
       setSelectedCourseId(null);
+      setSelectedTextId(null);
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
@@ -188,6 +225,17 @@ function App() {
           )}
           {activePage === "courses" && (
             <Courses onOpenCourse={openCourse} createCourseTrigger={createCourseTrigger} />
+          )}
+          {activePage === "texts" && (
+            <Texts onOpenText={openText} />
+          )}
+          {activePage === "text-masking" && selectedText && (
+            <TextMasking
+              key={selectedText.id}
+              text={selectedText}
+              onBack={() => setActivePage("texts")}
+              onTextUpdate={handleTextUpdate}
+            />
           )}
           {activePage === "my-flashcards" && (
             <QuizFlashcards key={activePage} />

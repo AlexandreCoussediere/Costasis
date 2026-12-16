@@ -121,3 +121,17 @@ export function saveStudyTime(data: StudyTimeData): void {
     );
   }
 }
+
+// =====================================
+// TEXTES
+// Ré-exportés ici pour l'import/export global des paramètres.
+// =====================================
+
+export {
+  getTexts,
+  saveTexts,
+  sanitizeTexts,
+  createText,
+  duplicateText,
+} from "./texts";
+export type { Text } from "../types";

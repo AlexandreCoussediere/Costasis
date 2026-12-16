@@ -7,6 +7,7 @@ import {
   Mic,
   Layers,
   Folder,
+  FileText,
 } from "lucide-react";
 
 interface SidebarProps {
@@ -20,6 +21,7 @@ function Sidebar({ activePage, onNavigate }: SidebarProps) {
     { label: "Mes définitions", icon: BookOpen, page: "courses" },
     { label: "Dossiers", icon: Folder, page: "folders" },
     { label: "Mes flashcards", icon: Layers, page: "my-flashcards" },
+    { label: "Mes textes", icon: FileText, page: "texts" },
     {
       label: "Progression",
       icon: ChartNoAxesCombined,
