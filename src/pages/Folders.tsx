@@ -4,6 +4,7 @@ import type { FormEvent } from "react";
 import {
   ArrowLeft,
   BookOpen,
+  FileText,
   Folder,
   Layers,
   Link2,
@@ -46,6 +47,7 @@ import QuizFlashcardPlayer from "../components/QuizFlashcardPlayer";
 
 interface FoldersProps {
   onOpenCourse: (courseId: string) => void;
+  onOpenText: (textId: string) => void;
   onNavigate: (page: string) => void;
 }
 
@@ -82,7 +84,7 @@ function toggleId(ids: string[], id: string): string[] {
   return ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id];
 }
 
-function Folders({ onOpenCourse, onNavigate }: FoldersProps) {
+function Folders({ onOpenCourse, onOpenText, onNavigate }: FoldersProps) {
   const [folders, setFolders] = useState<StudyFolder[]>(getFolders);
   const [selectedFolderId, setSelectedFolderId] = useState<string | null>(
     null
@@ -1072,6 +1074,68 @@ function Folders({ onOpenCourse, onNavigate }: FoldersProps) {
                   >
                     <PlayCircle size={18} />
                     Écouter
+                  </button>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section className="mt-8">
+          {sectionHeader(
+            <FileText size={20} />,
+            "Textes",
+            resolved.folderTexts.length
+          )}
+
+          {resolved.folderTexts.length === 0 ? (
+            <div className="bg-white border border-slate-100 rounded-3xl p-8 text-center">
+              <p className="text-slate-500">Aucun texte lié à ce dossier.</p>
+              <button
+                type="button"
+                onClick={() => onNavigate("texts")}
+                className="mt-4 text-violet-700 font-semibold"
+              >
+                Voir « Mes textes »
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+              {resolved.folderTexts.map((text) => (
+                <article
+                  key={text.id}
+                  className="bg-white border border-slate-100 rounded-3xl p-6 hover:shadow-md transition-shadow"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-4 min-w-0">
+                      <div className="w-16 h-16 bg-violet-100 rounded-xl flex items-center justify-center shrink-0">
+                        <FileText size={22} className="text-violet-600" />
+                      </div>
+                      <div className="min-w-0">
+                        <h3 className="font-bold break-words">{text.title}</h3>
+                        <p className="text-sm text-slate-500">
+                          {text.content.length} caractère(s)
+                        </p>
+                      </div>
+                    </div>
+
+                    {unlinkButton(
+                      "text",
+                      text.id,
+                      "Le texte restera dans « Mes textes »."
+                    )}
+                  </div>
+
+                  <p className="text-sm text-slate-500 mt-3 break-words">
+                    {text.content.slice(0, 100)}{text.content.length > 100 ? "..." : ""}
+                  </p>
+
+                  <button
+                    type="button"
+                    onClick={() => onOpenText(text.id)}
+                    className="mt-4 w-full bg-violet-600 hover:bg-violet-700 text-white px-4 py-2.5 rounded-xl flex items-center justify-center gap-2 font-semibold transition"
+                  >
+                    Apprendre
                   </button>
                 </article>
               ))}

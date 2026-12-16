@@ -135,3 +135,21 @@ export {
   duplicateText,
 } from "./texts";
 export type { Text } from "../types";
+
+// =====================================
+// HISTORIQUE & PROFIL
+// =====================================
+
+export {
+  getHistoricalStats,
+  saveHistoricalStats,
+  archiveCourseStats,
+  archiveTextStats,
+  archivePodcastStats,
+  getProfileData,
+  updateProfileName,
+  updateStreakOnActivity,
+  getStreakData,
+  buildExtendedActivity,
+} from "./historicalStats";
+export type { HistoricalStats, ProfileData, StreakData, ExtendedDailyProgressStats } from "../types";

@@ -1,8 +1,10 @@
 
 import type { StudyMethod } from "../types";
 import { getStudyTime, saveStudyTime } from "./storage";
+import { updateStreakOnActivity } from "./historicalStats";
 
 const SAVE_INTERVAL = 5000;
+const INACTIVITY_THRESHOLD = 60000; // 1 minute d'inactivité = pause
 
 interface ActiveStudySession {
   courseId: string;
@@ -11,10 +13,41 @@ interface ActiveStudySession {
   lastSavedAt: number;
   accumulatedSeconds: number;
   paused: boolean;
+  lastActivityAt: number; // Dernière interaction utilisateur
 }
 
 let activeSession: ActiveStudySession | null = null;
 let intervalId: ReturnType<typeof setInterval> | null = null;
+let lastUserInteraction = Date.now();
+
+// Tracker l'activité utilisateur
+function trackUserActivity(): void {
+  lastUserInteraction = Date.now();
+  
+  if (activeSession && activeSession.paused) {
+    // Si l'utilisateur revient après inactivité, reprendre
+    const inactiveDuration = Date.now() - activeSession.lastActivityAt;
+    if (inactiveDuration > INACTIVITY_THRESHOLD) {
+      resumeStudyTracking();
+    }
+  }
+  
+  if (activeSession) {
+    activeSession.lastActivityAt = Date.now();
+  }
+}
+
+// Initialiser les listeners d'activité une seule fois
+let activityListenersInitialized = false;
+function initActivityListeners(): void {
+  if (activityListenersInitialized || typeof document === "undefined") return;
+  
+  ["mousedown", "keydown", "touchstart", "scroll", "click"].forEach(event => {
+    document.addEventListener(event, trackUserActivity, { passive: true });
+  });
+  
+  activityListenersInitialized = true;
+}
 
 function getLocalDate(timestamp: number): string {
   const date = new Date(timestamp);
@@ -66,6 +99,13 @@ function saveElapsedTime(): void {
 
   const now = Date.now();
 
+  // Vérifier inactivité
+  const inactiveDuration = now - activeSession.lastActivityAt;
+  if (inactiveDuration > INACTIVITY_THRESHOLD) {
+    pauseStudyTracking();
+    return;
+  }
+
   const elapsedSeconds = Math.floor(
     (now - activeSession.lastSavedAt) / 1000
   );
@@ -83,6 +123,9 @@ function saveElapsedTime(): void {
     elapsedSeconds,
     saveTimestamp
   );
+  
+  // Mettre à jour le streak si activité réelle
+  updateStreakOnActivity();
 }
 
 function handleVisibilityChange(): void {
@@ -91,12 +134,16 @@ function handleVisibilityChange(): void {
   if (document.hidden) {
     pauseStudyTracking();
   } else {
-    resumeStudyTracking();
+    // Ne pas reprendre automatiquement - attendre interaction utilisateur
+    activeSession.paused = true;
+    activeSession.lastActivityAt = Date.now();
+    stopInterval();
   }
 }
 
 function startInterval(): void {
   if (intervalId !== null) return;
+  initActivityListeners();
 
   intervalId = setInterval(() => {
     saveElapsedTime();
@@ -121,6 +168,13 @@ export function startStudyTracking(
     activeSession.courseId === courseId &&
     activeSession.method === method
   ) {
+    // Même session - mettre à jour l'activité
+    activeSession.lastActivityAt = Date.now();
+    if (activeSession.paused) {
+      activeSession.paused = false;
+      activeSession.lastSavedAt = Date.now();
+      startInterval();
+    }
     return;
   }
 
@@ -135,6 +189,7 @@ export function startStudyTracking(
     lastSavedAt: Date.now(),
     accumulatedSeconds: 0,
     paused: document.hidden,
+    lastActivityAt: Date.now(),
   };
 
   document.addEventListener(
@@ -145,6 +200,9 @@ export function startStudyTracking(
   if (!activeSession.paused) {
     startInterval();
   }
+  
+  // Tracker le streak au début d'une session
+  updateStreakOnActivity();
 }
 
 export function pauseStudyTracking(): void {
@@ -162,8 +220,11 @@ export function resumeStudyTracking(): void {
 
   activeSession.paused = false;
   activeSession.lastSavedAt = Date.now();
+  activeSession.lastActivityAt = Date.now();
 
   startInterval();
+  
+  updateStreakOnActivity();
 }
 
 export function stopStudyTracking(): void {

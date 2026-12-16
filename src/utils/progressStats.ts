@@ -4,7 +4,12 @@ import type {
   StudyTimeData,
   MaskingLevel,
   Text,
+  HistoricalStats,
+  ExtendedProgressStats,
+  ExtendedDailyProgressStats,
 } from "../types";
+
+import { getHistoricalStats, buildExtendedActivity, getProfileData } from "./historicalStats";
 
 // =====================================
 // TYPES DES STATISTIQUES
@@ -451,5 +456,81 @@ export function getProgressStats(
 
     courses: courseStats,
     activity,
+  };
+}
+
+// =====================================
+// STATISTIQUES ÉTENDUES POUR LE PROFIL
+// Inclut l'historique (contenus supprimés) et graphiques étendus
+// =====================================
+
+export function getExtendedProgressStats(
+  courses: Course[],
+  studyTime: StudyTimeData,
+  texts: Text[],
+  podcastStats: { daily: Array<{ date: string; seconds: number }>; totalSeconds: number } | null,
+  activityDays: 7 | 30 = 7
+): ExtendedProgressStats {
+  // Stats de base
+  const baseStats = getProgressStats(courses, studyTime, activityDays, texts);
+  
+  // Stats historiques
+  const historical = getHistoricalStats();
+  
+  // Calculer les stats "ever" (incluent contenus supprimés)
+  const totalCoursesEver = new Set([
+    ...courses.map(c => c.id),
+    ...historical.courses.map(c => c.courseId),
+  ]).size;
+  
+  const totalDefinitionsEver = courses.reduce((sum, c) => sum + c.definitions.length, 0) +
+    historical.courses.reduce((sum, c) => sum + c.totalDefinitions, 0);
+  
+  const totalKnownDefinitionsEver = baseStats.knownDefinitions +
+    historical.courses.reduce((sum, c) => sum + c.knownDefinitions, 0);
+  
+  const totalReviewsEver = baseStats.totalReviews +
+    historical.courses.reduce((sum, c) => sum + c.totalReviews, 0);
+  
+  const totalMaskingSessionsEver = baseStats.totalMaskingSessions +
+    historical.courses.reduce((sum, c) => sum + c.maskingSessions, 0) +
+    historical.texts.reduce((sum, t) => sum + t.maskingSessions, 0);
+  
+  const totalSecondsEver = baseStats.totalSeconds +
+    historical.courses.reduce((sum, c) => sum + c.totalSeconds, 0) +
+    historical.texts.reduce((sum, t) => sum + t.totalSeconds, 0) +
+    historical.podcasts.reduce((sum, p) => sum + p.totalSeconds, 0) +
+    (podcastStats?.totalSeconds ?? 0);
+  
+  // Répartition temps par fonctionnalité
+  const timeByFeature = {
+    flashcards: baseStats.flashcardsSeconds,
+    masking: baseStats.maskingSeconds,
+    texts: baseStats.textMaskingSeconds,
+    podcasts: podcastStats?.totalSeconds ?? 0,
+    total: baseStats.totalSeconds + (podcastStats?.totalSeconds ?? 0),
+  };
+  
+  // Activité étendue
+  const extendedActivity = buildExtendedActivity(studyTime, texts, podcastStats, activityDays);
+  
+  // Streak
+  const profileData = getProfileData();
+  
+  return {
+    ...baseStats,
+    totalActiveDays: profileData.streak.totalActiveDays,
+    currentStreak: profileData.streak.currentStreak,
+    longestStreak: profileData.streak.longestStreak,
+    timeByFeature,
+    historical: {
+      totalCoursesEver,
+      totalDefinitionsEver,
+      totalKnownDefinitionsEver,
+      totalReviewsEver,
+      totalMaskingSessionsEver,
+      totalSecondsEver,
+    },
+    extendedActivity,
   };
 }

@@ -170,3 +170,148 @@ export interface DailyStudyTime {
 export interface StudyTimeData {
   days: DailyStudyTime[];
 }
+
+// =====================================
+// PROFIL & HISTORIQUE
+// Statistiques persistantes indépendantes du contenu actif
+// =====================================
+
+export interface HistoricalCourseStats {
+  courseId: string;
+  courseTitle: string;
+  deletedAt: string | null; // null = cours encore actif
+  
+  // Temps passé
+  totalSeconds: number;
+  flashcardsSeconds: number;
+  maskingSeconds: number;
+  
+  // Progression définitions
+  totalDefinitions: number;
+  evaluatedDefinitions: number;
+  knownDefinitions: number;
+  reviewDefinitions: number;
+  totalReviews: number;
+  
+  // Masking Method
+  maskingSessions: number;
+  maskingBestScore: number | null;
+  maskingLastScore: number | null;
+  maskingAverageScore: number | null;
+  
+  // Sessions détaillées conservées
+  maskingSessionsHistory: Array<{
+    id: string;
+    level: number;
+    date: string;
+    successfulDefinitions: number;
+    totalDefinitions: number;
+    score: number;
+  }>;
+  
+  // Flashcard progress détaillé
+  flashcardProgressHistory: Array<{
+    definitionId: string;
+    status: "known" | "review" | "unseen";
+    reviewCount: number;
+    lastReviewedAt: string | null;
+  }>;
+}
+
+export interface HistoricalTextStats {
+  textId: string;
+  textTitle: string;
+  deletedAt: string | null;
+  
+  totalSeconds: number;
+  maskingSessions: number;
+  maskingBestScore: number | null;
+  maskingLastScore: number | null;
+  maskingAverageScore: number | null;
+  
+  maskingSessionsHistory: Array<{
+    id: string;
+    level: number;
+    mode: "words" | "sentences" | "paragraphs";
+    date: string;
+    maskPercentage: number;
+    successfulPassages: number;
+    totalPassages: number;
+    score: number;
+  }>;
+}
+
+export interface HistoricalPodcastStats {
+  podcastId: string;
+  podcastTitle: string;
+  deletedAt: string | null;
+  
+  totalSeconds: number;
+  totalSessions: number;
+  lastListenedAt: string | null;
+  
+  dailyHistory: Array<{
+    date: string;
+    seconds: number;
+  }>;
+}
+
+export interface HistoricalStats {
+  courses: HistoricalCourseStats[];
+  texts: HistoricalTextStats[];
+  podcasts: HistoricalPodcastStats[];
+}
+
+export interface StreakData {
+  currentStreak: number;
+  longestStreak: number;
+  totalActiveDays: number;
+  lastActiveDate: string | null; // YYYY-MM-DD local
+  activeDaysHistory: string[]; // Liste des dates actives YYYY-MM-DD
+}
+
+export interface ProfileData {
+  userName: string | null;
+  createdAt: string; // ISO date
+  avatarInitial: string; // Première lettre du nom ou "U"
+  streak: StreakData;
+}
+
+export interface ExtendedDailyProgressStats {
+  date: string;
+  flashcardsSeconds: number;
+  maskingSeconds: number;
+  textMaskingSeconds: number;
+  podcastSeconds: number;
+  totalSeconds: number;
+  isActive: boolean; // Au moins une activité d'apprentissage réelle
+}
+
+export interface ExtendedProgressStats extends ProgressStats {
+  // Nouvelles stats pour le profil
+  totalActiveDays: number;
+  currentStreak: number;
+  longestStreak: number;
+  
+  // Répartition temps par fonctionnalité
+  timeByFeature: {
+    flashcards: number;
+    masking: number;
+    texts: number;
+    podcasts: number;
+    total: number;
+  };
+  
+  // Stats historiques (incluent contenus supprimés)
+  historical: {
+    totalCoursesEver: number;
+    totalDefinitionsEver: number;
+    totalKnownDefinitionsEver: number;
+    totalReviewsEver: number;
+    totalMaskingSessionsEver: number;
+    totalSecondsEver: number;
+  };
+  
+  // Activité étendue pour graphiques
+  extendedActivity: ExtendedDailyProgressStats[];
+}

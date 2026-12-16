@@ -16,6 +16,7 @@ import CourseCard from "../components/CourseCard";
 import {
   getCourses,
   saveCourses,
+  archiveCourseStats,
 } from "../utils/storage";
 
 import { parseDefinitions } from "../utils/definitions";
@@ -189,10 +190,54 @@ function Courses({
   // Delete course
   const handleDelete = (courseId: string) => {
     const confirmed = window.confirm(
-      "Veux-tu vraiment supprimer ce cours ?"
+      "Veux-tu vraiment supprimer ce cours ? Les statistiques de révision seront conservées dans ton profil."
     );
 
     if (!confirmed) return;
+
+    // Récupérer le cours pour archiver ses stats
+    const courseToDelete = courses.find(c => c.id === courseId);
+    if (courseToDelete) {
+      const progress = courseToDelete.maskingProgress;
+      const maskingHistory = progress?.sessions.map(s => ({
+        id: s.id,
+        level: s.level,
+        date: s.date,
+        successfulDefinitions: s.successfulDefinitions,
+        totalDefinitions: s.totalDefinitions,
+        score: s.score,
+      })) ?? [];
+      
+      const flashcardProgressHistory = courseToDelete.flashcardProgress?.map(fp => ({
+        definitionId: fp.definitionId,
+        status: fp.status,
+        reviewCount: fp.reviewCount,
+        lastReviewedAt: fp.lastReviewedAt,
+      })) ?? [];
+      
+      // Calculer les stats de temps
+      const studyTime = getStudyTime();
+      const courseDays = studyTime.days.filter(d => d.courseId === courseId);
+      const flashcardsSeconds = courseDays.reduce((sum, d) => sum + d.flashcardsSeconds, 0);
+      const maskingSeconds = courseDays.reduce((sum, d) => sum + d.maskingSeconds, 0);
+      
+      archiveCourseStats(courseId, courseToDelete.title, {
+        totalSeconds: flashcardsSeconds + maskingSeconds,
+        flashcardsSeconds,
+        maskingSeconds,
+        totalDefinitions: courseToDelete.definitions.length,
+        evaluatedDefinitions: courseToDelete.flashcardProgress?.length ?? 0,
+        knownDefinitions: courseToDelete.flashcardProgress?.filter(fp => fp.status === "known").length ?? 0,
+        reviewDefinitions: courseToDelete.flashcardProgress?.filter(fp => fp.status === "review").length ?? 0,
+        totalReviews: courseToDelete.flashcardProgress?.reduce((sum, fp) => sum + fp.reviewCount, 0) ?? 0,
+        maskingSessions: progress?.sessions.length ?? 0,
+        maskingBestScore: progress?.bestScores ? Math.max(...Object.values(progress.bestScores).filter(v => v !== null)) ?? null : null,
+        maskingLastScore: progress?.sessions.length ? progress.sessions[progress.sessions.length - 1].score : null,
+        maskingAverageScore: progress?.sessions.length ? Math.round(progress.sessions.reduce((sum, s) => sum + s.score, 0) / progress.sessions.length) : null,
+        maskingSessionsHistory: maskingHistory,
+        flashcardProgressHistory,
+      });
+    }
 
     setCourses((previous) =>
       previous.filter((course) => course.id !== courseId)

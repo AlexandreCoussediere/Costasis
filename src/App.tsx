@@ -241,7 +241,7 @@ function App() {
             <QuizFlashcards key={activePage} />
           )}
           {activePage === "folders" && (
-            <Folders onOpenCourse={openCourse} onNavigate={navigate} />
+            <Folders onOpenCourse={openCourse} onOpenText={openText} onNavigate={navigate} />
           )}
           {activePage === "course-detail" && selectedCourse && (
             <CourseDetail course={selectedCourse} displayDefinitions={reviewDefinitions} onDefinitionsChange={updateReviewDefinitions} onBack={() => setActivePage("courses")} onNavigate={setActivePage} />

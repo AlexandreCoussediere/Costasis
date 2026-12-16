@@ -9,6 +9,7 @@ import {
   Layers,
   Music,
   EyeOff,
+  FileText,
 } from "lucide-react";
 
 import {
@@ -27,7 +28,7 @@ import {
   type PodcastStatsSummary,
 } from "../utils/podcastStats";
 
-import { getCourses, getStudyTime } from "../utils/storage";
+import { getCourses, getStudyTime, getTexts } from "../utils/storage";
 import { getProgressStats } from "../utils/progressStats";
 
 function formatTime(seconds: number): string {
@@ -113,7 +114,8 @@ function Progress() {
     return getProgressStats(
       getCourses(),
       getStudyTime(),
-      activityDays
+      activityDays,
+      getTexts()
     );
   }, [activityDays]);
 
@@ -184,6 +186,30 @@ function Progress() {
           description="Temps total enregistré"
           icon={Clock}
           color="bg-orange-100 text-orange-600"
+        />
+
+        <StatCard
+          title="Textes créés"
+          value={stats.totalTexts}
+          description={`${stats.workedTexts} textes travaillés`}
+          icon={FileText}
+          color="bg-violet-100 text-violet-600"
+        />
+
+        <StatCard
+          title="Sessions textes"
+          value={stats.totalTextMaskingSessions}
+          description={`Meilleur score : ${stats.textMaskingBestScore ?? "—"}%`}
+          icon={EyeOff}
+          color="bg-orange-100 text-orange-600"
+        />
+
+        <StatCard
+          title="Temps textes"
+          value={formatTime(stats.textMaskingSeconds)}
+          description="Temps d'entraînement textes"
+          icon={Clock}
+          color="bg-amber-100 text-amber-600"
         />
 
       </section>
