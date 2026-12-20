@@ -1,0 +1,38 @@
+[33m25166ce[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mcorrections-costasis[m[33m)[m 1 tache réalisé : Textes
+[33m41f35d7[m[33m ([m[1;31morigin/corrections-costasis[m[33m)[m Début de l'ajout des textes, page de profil et examen
+[33me62cbca[m[33m ([m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;32mmain[m[33m)[m Ajout d'un système de dossier
+[33mc69c6bd[m ajout emoji noel header
+[33mee25795[m Update copyright owner name in LICENSE file
+[33me9ec1e5[m Update footer text in PrivacyPolicy component
+[33mb8e62c9[m Delete License
+[33m6a7bb04[m Change privacy policy link in README
+[33m211c34d[m passage du repo au publique
+[33m28523ec[m Add License file for CC BY-NC 4.0
+[33m282952e[m Update README by removing license and contribution info
+[33m9b4e43b[m Delete .clinerules
+[33med9163a[m Add README for Costasis application
+[33m7ddffdb[m vercel analytics bug
+[33mc725555[m vercel analytic
+[33m1f20adf[m Fix definition ordering and restoration across revision modes
+[33mc69ae24[m V1 : rendu final
+[33mf8714b0[m V0.7 : bientot dernier mise à jour important pour V1
+[33mdc7f746[m feat: complete settings page
+[33mb4513df[m V0.6.1: correction header
+[33m7b1d698[m V0.6: Ajout du podcast
+[33mcbfd266[m V0.5: ajout de l'export/import
+[33m9a322e4[m fix: align ESLint dependencies for Vercel
+[33m634d1f1[m V0.4.3: ajout de la recommandation
+[33ma425acf[m feat(v0.4.3): improve SEO metadata, accessibility and privacy policy
+[33m14ca5bd[m feat(v0.4.2): improve SEO, GEO, accessibility and privacy policy
+[33m07f6cd5[m V0.4.1 : Ajout du vercel analytic
+[33m31f5c9e[m V0.4 : Ajout des bouttons mélanger et inverser
+[33mb048720[m V0.3.3 : ajout d'un llms.txt
+[33m9b20650[m V0.3.2 : résolution problème favicon
+[33ma7e5761[m V0.3.1 : Ajout d'un favicon meilleur
+[33m87be54f[m V0.3 : progression mis
+[33m4a3e8b9[m V0.2.2 : corection bugs dans niveau 3 + supprimage de la fonctionalité mots à masquer
+[33m649844e[m V0.2.1 : résolution bugs
+[33m1a5dec1[m V0.2 : ajout de masking method
+[33mddbc3fd[m V0.1 : Ajout du favicon
+[33m86d1d5b[m Construction de la V0
+[33m2d66802[m Initial commit
