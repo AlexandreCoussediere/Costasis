@@ -122,7 +122,7 @@ function saveElapsedTime(): void {
     saveTimestamp
   );
   
-  // Mettre Ã  jour le streak si activitÃ© rÃ©elle
+  // Mettre à jour le streak si activitÃ© rÃ©elle
   updateStreakOnActivity();
 }
 
@@ -166,7 +166,7 @@ export function startStudyTracking(
     activeSession.courseId === courseId &&
     activeSession.method === method
   ) {
-    // MÃªme session - mettre Ã  jour l'activitÃ©
+    // MÃªme session - mettre à jour l'activitÃ©
     activeSession.lastActivityAt = Date.now();
     if (activeSession.paused) {
       activeSession.paused = false;

@@ -223,7 +223,7 @@ export function updateStreakOnActivity(): StreakData {
   const today = getLocalDate();
   const yesterday = getLocalDate(new Date(Date.now() - 24 * 60 * 60 * 1000));
   
-  let streak = { ...profile.streak };
+  const streak = { ...profile.streak };
   const activeDaysSet = new Set(streak.activeDaysHistory);
   
   // Si déjà actif aujourd'hui, ne rien faire

@@ -6,7 +6,6 @@ import {
   EyeOff,
   Check,
   X,
-  Lock,
   Trophy,
   RotateCcw,
   ChevronRight,
@@ -81,12 +80,8 @@ function TextMasking({
   onBack,
   onTextUpdate,
 }: TextMaskingProps) {
-  const progress = text.maskingProgress ?? getInitialTextMaskingProgress();
 
-  const [selectedLevel, setSelectedLevel] = useState<1 | 2 | 3>(
-    progress.unlockedLevel
-  );
-  const [selectedMode, setSelectedMode] = useState<TextMaskingMode>("words");
+const [selectedMode, setSelectedMode] = useState<TextMaskingMode>("words");
   const [maskPercentage, setMaskPercentage] = useState(50);
   const [manualSelection, setManualSelection] = useState<boolean>(false);
   const [selectedPassageIds, setSelectedPassageIds] = useState<string[]>([]);
@@ -159,7 +154,7 @@ function TextMasking({
 
       const session = {
         id: crypto.randomUUID(),
-        level: selectedLevel,
+        level: 1 as const,
         mode: selectedMode,
         date: new Date().toISOString(),
         maskPercentage,
@@ -168,28 +163,15 @@ function TextMasking({
         score: finalScore,
       };
 
-      const newUnlockedLevel: 1 | 2 | 3 =
-        finalScore >= 80 && selectedLevel < 3
-          ? ((selectedLevel + 1) as 1 | 2 | 3)
-          : currentProgress.unlockedLevel;
-
       const previousBest =
-        currentProgress.bestScores[selectedLevel];
+        currentProgress.bestScores[1];
 
       const updatedProgress = {
-        unlockedLevel: Math.max(
-          currentProgress.unlockedLevel,
-          newUnlockedLevel
-        ) as 1 | 2 | 3,
-
+        ...currentProgress,
         bestScores: {
           ...currentProgress.bestScores,
-          [selectedLevel]:
-            previousBest === null
-              ? finalScore
-              : Math.max(previousBest, finalScore),
+          [1]: previousBest === null ? finalScore : Math.max(previousBest, finalScore),
         },
-
         sessions: [...currentProgress.sessions, session],
       };
 
@@ -203,7 +185,7 @@ function TextMasking({
     },
     [
       allPassages.length,
-      selectedLevel,
+
       selectedMode,
       maskPercentage,
       text,
@@ -228,16 +210,6 @@ function TextMasking({
     setShowAll(false);
   }, []);
 
-  const changeLevel = (level: 1 | 2 | 3) => {
-    if (level > progress.unlockedLevel) return;
-
-    setSelectedLevel(level);
-    setCurrentPassageIndex(0);
-    setEvaluations([]);
-    setFinished(false);
-    setRevealedPassageIds([]);
-    setShowAll(false);
-  };
 
   if (allPassages.length === 0) {
     return (
@@ -262,7 +234,6 @@ function TextMasking({
     const finalScore = Math.round(
       (successful / 1) * 100
     );
-    const unlocked = finalScore >= 80 && selectedLevel < 3;
 
     return (
       <div className="max-w-3xl mx-auto py-10">
@@ -296,43 +267,7 @@ function TextMasking({
             </p>
           </div>
 
-          <div className={`rounded-2xl p-5 mb-8 ${
-            unlocked
-              ? "bg-green-50 text-green-800"
-              : "bg-orange-50 text-orange-800"
-          }`}>
-            {unlocked ? (
-              <>
-                <Check className="mx-auto mb-2" size={28} />
-                <p className="font-bold">
-                  Niveau {selectedLevel + 1} débloqué !
-                </p>
-                <p className="text-sm mt-1">
-                  Tu peux maintenant accéder au niveau suivant.
-                </p>
-              </>
-            ) : selectedLevel === 3 ? (
-              <>
-                <Trophy className="mx-auto mb-2" size={28} />
-                <p className="font-bold">
-                  Tu as terminé le niveau 3 !
-                </p>
-                <p className="text-sm mt-1">
-                  Continue à t&apos;entraîner pour améliorer ton score.
-                </p>
-              </>
-            ) : (
-              <>
-                <Lock className="mx-auto mb-2" size={28} />
-                <p className="font-bold">
-                  Le niveau suivant reste verrouillé.
-                </p>
-                <p className="text-sm mt-1">
-                  Obtiens au moins 80 % lors d&apos;un nouvel entraînement complet.
-                </p>
-              </>
-            )}
-          </div>
+          <div className="rounded-2xl p-5 mb-8 bg-violet-50 text-violet-800"><Check className="mx-auto mb-2" size={28} /><p className="font-bold">Résultat enregistré dans tes statistiques.</p></div>
 
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <button
@@ -466,58 +401,6 @@ function TextMasking({
         </div>
       </section>
 
-      <section className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-8">
-        {([1, 2, 3] as const).map((level) => {
-          const locked = level > progress.unlockedLevel;
-          const active = level === selectedLevel;
-          const bestScore = progress.bestScores[level];
-
-          return (
-            <button
-              key={level}
-              onClick={() => changeLevel(level as 1 | 2 | 3)}
-              disabled={locked}
-              className={`relative text-left p-4 rounded-2xl border-2 transition ${
-                active
-                  ? "border-orange-500 bg-orange-50"
-                  : locked
-                    ? "border-slate-100 bg-slate-50 opacity-60 cursor-not-allowed"
-                    : "border-slate-100 bg-white hover:border-orange-200"
-              }`}
-            >
-              <div className="flex justify-between items-center mb-3">
-                <span className="text-xs font-bold uppercase text-slate-500">
-                  Niveau {level}
-                </span>
-                {locked ? (
-                  <Lock size={17} className="text-slate-400" />
-                ) : active ? (
-                  <Check size={18} className="text-orange-600" />
-                ) : (
-                  <ChevronRight size={18} className="text-slate-400" />
-                )}
-              </div>
-
-              <p className="font-bold text-slate-800">
-                Niveau {level}
-              </p>
-              <p className="text-xs text-slate-500 mt-2">
-                {level === 1
-                  ? "Mots"
-                  : level === 2
-                    ? "Mots + phrases"
-                    : "Paragraphes"}
-              </p>
-
-              {bestScore !== null && (
-                <p className="text-xs text-violet-600 font-semibold mt-3">
-                  Meilleur score : {bestScore}%
-                </p>
-              )}
-            </button>
-          );
-        })}
-      </section>
 
       <div className="bg-white border border-slate-100 rounded-2xl p-5 mb-5">
         <div className="flex justify-between text-sm mb-3">
@@ -547,12 +430,7 @@ function TextMasking({
       </div>
 
       <div className="bg-white border border-slate-100 rounded-3xl p-6 md:p-8 shadow-sm min-h-[400px]">
-        <div className="flex justify-between items-center mb-6">
-          <span className="text-xs font-bold uppercase tracking-wider text-orange-600 bg-orange-50 px-3 py-2 rounded-full">
-            Niveau {selectedLevel}
-          </span>
-          <Sparkles size={20} className="text-orange-400" />
-        </div>
+        <div className="flex justify-end mb-6"><Sparkles size={20} className="text-orange-400" /></div>
 
         <div
           className="bg-slate-50 border border-slate-100 rounded-2xl p-6 min-h-36 text-lg leading-relaxed text-slate-700 break-words whitespace-pre-wrap font-mono text-sm md:text-base"
@@ -599,9 +477,6 @@ function TextMasking({
         )}
       </div>
 
-      <p className="text-center text-xs text-slate-400 mt-5">
-        Objectif : obtenir au moins 80 % pour débloquer le niveau suivant.
-      </p>
     </div>
   );
 }
