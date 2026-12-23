@@ -78,6 +78,8 @@ function App() {
   };
 
   const openText = (id: string) => {
+    const latestTexts = getTexts();
+    setTexts(latestTexts);
     setSelectedTextId(id);
     setActivePage("text-masking");
   };

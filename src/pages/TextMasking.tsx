@@ -147,7 +147,7 @@ function TextMasking({
   const finishSession = useCallback(
     (sessionEvaluations: boolean[]) => {
       const successfulPassages = sessionEvaluations.filter(Boolean).length;
-      const totalPassages = allPassages.length;
+      const totalPassages = 1;
 
       const finalScore =
         totalPassages > 0
@@ -213,23 +213,11 @@ function TextMasking({
 
   const handleEvaluate = useCallback(
     (success: boolean) => {
-      const updatedEvaluations = [...evaluations, success];
-
+      const updatedEvaluations = [success];
       setEvaluations(updatedEvaluations);
-
-      if (currentPassageIndex < allPassages.length - 1) {
-        setCurrentPassageIndex((prev) => prev + 1);
-        return;
-      }
-
       finishSession(updatedEvaluations);
     },
-    [
-      currentPassageIndex,
-      allPassages.length,
-      evaluations,
-      finishSession,
-    ]
+    [finishSession]
   );
 
   const restartSession = useCallback(() => {
@@ -272,7 +260,7 @@ function TextMasking({
   if (finished) {
     const successful = evaluations.filter(Boolean).length;
     const finalScore = Math.round(
-      (successful / allPassages.length) * 100
+      (successful / 1) * 100
     );
     const unlocked = finalScore >= 80 && selectedLevel < 3;
 
@@ -304,7 +292,7 @@ function TextMasking({
               {finalScore}%
             </p>
             <p className="text-slate-500 mt-2">
-              {successful} réussite(s) sur {allPassages.length}
+              {successful} réussite(s) sur 1
             </p>
           </div>
 
@@ -330,7 +318,7 @@ function TextMasking({
                   Tu as terminé le niveau 3 !
                 </p>
                 <p className="text-sm mt-1">
-                  Continue à t`&apos;`entraîner pour améliorer ton score.
+                  Continue à t&apos;entraîner pour améliorer ton score.
                 </p>
               </>
             ) : (
@@ -340,7 +328,7 @@ function TextMasking({
                   Le niveau suivant reste verrouillé.
                 </p>
                 <p className="text-sm mt-1">
-                  Obtiens au moins 80 % lors d`&apos;`un nouvel entraînement complet.
+                  Obtiens au moins 80 % lors d&apos;un nouvel entraînement complet.
                 </p>
               </>
             )}
@@ -372,7 +360,7 @@ function TextMasking({
         <div className="flex items-center justify-between mb-6">
           <div>
             <p className="text-sm font-semibold text-violet-600 uppercase tracking-wider mb-1">
-              Configuration de l`&apos;`entraînement
+              Configuration de l&apos;entraînement
             </p>
             <h2 className="text-xl font-bold">Mode de masquage</h2>
           </div>
