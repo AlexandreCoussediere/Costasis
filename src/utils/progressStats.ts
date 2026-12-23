@@ -1,11 +1,9 @@
-
+﻿
 import type {
   Course,
   StudyTimeData,
   MaskingLevel,
   Text,
-  HistoricalStats,
-  ExtendedProgressStats,
   ExtendedDailyProgressStats,
 } from "../types";
 
@@ -43,6 +41,8 @@ export interface DailyProgressStats {
   totalSeconds: number;
 }
 
+
+
 export interface ProgressStats {
   totalCourses: number;
   workedCourses: number;
@@ -77,6 +77,29 @@ export interface ProgressStats {
   courses: CourseProgressStats[];
   activity: DailyProgressStats[];
 }
+
+export interface ExtendedProgressStats extends ProgressStats {
+  totalActiveDays: number;
+  currentStreak: number;
+  longestStreak: number;
+  timeByFeature: {
+    flashcards: number;
+    masking: number;
+    texts: number;
+    podcasts: number;
+    total: number;
+  };
+  historical: {
+    totalCoursesEver: number;
+    totalDefinitionsEver: number;
+    totalKnownDefinitionsEver: number;
+    totalReviewsEver: number;
+    totalMaskingSessionsEver: number;
+    totalSecondsEver: number;
+  };
+  extendedActivity: ExtendedDailyProgressStats[];
+}
+
 
 // =====================================
 // UTILITAIRES
@@ -146,7 +169,7 @@ function getCourseStats(
   const definitions = course.definitions ?? [];
   const progress = course.flashcardProgress ?? [];
 
-  // Une seule progression par définition
+  // Une seule progression par dÃ©finition
   const progressByDefinition = new Map(
     progress.map((item) => [item.definitionId, item])
   );
@@ -185,7 +208,7 @@ function getCourseStats(
         )
       : 0;
 
-  // Temps passé sur ce cours
+  // Temps passÃ© sur ce cours
   const courseDays = studyTime.days.filter(
     (day) => day.courseId === course.id
   );
@@ -376,7 +399,7 @@ export function getProgressStats(
 
   const textMaskingLastScore = latestTextSession?.score ?? null;
 
-  // Temps passé sur les textes (étudié via le masking sur l'ID du texte)
+  // Temps passÃ© sur les textes (Ã©tudiÃ© via le masking sur l'ID du texte)
   const textMaskingSeconds = studyTime.days.reduce(
     (total, day) => {
       const textDay = texts.find((t) => t.id === day.courseId);
@@ -385,7 +408,7 @@ export function getProgressStats(
     0
   );
 
-  // Activité quotidienne sur les 7 ou 30 derniers jours
+  // ActivitÃ© quotidienne sur les 7 ou 30 derniers jours
   const today = new Date();
 
   const activity: DailyProgressStats[] = [];
@@ -460,8 +483,8 @@ export function getProgressStats(
 }
 
 // =====================================
-// STATISTIQUES ÉTENDUES POUR LE PROFIL
-// Inclut l'historique (contenus supprimés) et graphiques étendus
+// STATISTIQUES Ã‰TENDUES POUR LE PROFIL
+// Inclut l'historique (contenus supprimÃ©s) et graphiques Ã©tendus
 // =====================================
 
 export function getExtendedProgressStats(
@@ -477,7 +500,7 @@ export function getExtendedProgressStats(
   // Stats historiques
   const historical = getHistoricalStats();
   
-  // Calculer les stats "ever" (incluent contenus supprimés)
+  // Calculer les stats "ever" (incluent contenus supprimÃ©s)
   const totalCoursesEver = new Set([
     ...courses.map(c => c.id),
     ...historical.courses.map(c => c.courseId),
@@ -502,7 +525,7 @@ export function getExtendedProgressStats(
     historical.podcasts.reduce((sum, p) => sum + p.totalSeconds, 0) +
     (podcastStats?.totalSeconds ?? 0);
   
-  // Répartition temps par fonctionnalité
+  // RÃ©partition temps par fonctionnalitÃ©
   const timeByFeature = {
     flashcards: baseStats.flashcardsSeconds,
     masking: baseStats.maskingSeconds,
@@ -511,8 +534,8 @@ export function getExtendedProgressStats(
     total: baseStats.totalSeconds + (podcastStats?.totalSeconds ?? 0),
   };
   
-  // Activité étendue
-  const extendedActivity = buildExtendedActivity(studyTime, texts, podcastStats, activityDays);
+  // ActivitÃ© Ã©tendue
+  const extendedActivity = buildExtendedActivity(studyTime, [...texts, ...historical.texts.map((text) => ({ id: text.textId }))], podcastStats, activityDays);
   
   // Streak
   const profileData = getProfileData();
@@ -534,3 +557,7 @@ export function getExtendedProgressStats(
     extendedActivity,
   };
 }
+
+
+
+

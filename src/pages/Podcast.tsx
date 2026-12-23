@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+﻿import { useState, useEffect, useRef } from "react";
 import {
   Mic,
   PlayCircle,
@@ -18,6 +18,7 @@ import {
   type PodcastListeningStats,
   type StoredPodcast,
 } from "../utils/podcasts";
+import { archivePodcastStats } from "../utils/storage";
 
 function PodcastPage() {
   const [podcasts, setPodcasts] = useState<Podcast[]>([]);
@@ -34,7 +35,7 @@ function PodcastPage() {
   const audioRef = useRef<HTMLAudioElement>(null);
   const lastMediaTime = useRef<number | null>(null);
 
-  // Évite les écritures IndexedDB concurrentes
+  // Ã‰vite les Ã©critures IndexedDB concurrentes
   const statsQueue = useRef<Promise<void>>(Promise.resolve());
 
   const createAudioUrl = (blob: Blob) => {
@@ -245,19 +246,37 @@ function PodcastPage() {
     if (!podcastToDelete) return;
 
     try {
+      await statsQueue.current;
+
       const stored = await get<StoredPodcast[]>(PODCAST_STORAGE_KEY) ?? [];
+      const podcast = podcasts.find((p) => p.id === podcastToDelete);
+      const storedPodcast = stored.find((p) => p.id === podcastToDelete);
+
+      const allStats =
+        await get<ListeningStats>(PODCAST_STATS_KEY) ?? {};
+      const podcastStats = allStats[podcastToDelete];
+
+      const podcastTitle = podcast?.title ?? storedPodcast?.title;
+
+      if (podcastTitle) {
+        archivePodcastStats(podcastToDelete, podcastTitle, {
+          totalSeconds: podcastStats?.totalSeconds ?? 0,
+          totalSessions: podcastStats?.sessions ?? 0,
+          lastListenedAt: podcastStats?.lastListenedAt ?? null,
+          dailyHistory: podcastStats?.daily ?? [],
+        });
+      }
+
       const updatedStored = stored.filter(
-        (podcast) => podcast.id !== podcastToDelete
+        (item) => item.id !== podcastToDelete
       );
 
       await set(PODCAST_STORAGE_KEY, updatedStored);
 
-      const podcast = podcasts.find((p) => p.id === podcastToDelete);
-
       if (podcast) revokeAudioUrl(podcast.audioUrl);
 
       setPodcasts((prev) =>
-        prev.filter((podcast) => podcast.id !== podcastToDelete)
+        prev.filter((item) => item.id !== podcastToDelete)
       );
 
       if (currentPodcast?.id === podcastToDelete) {
@@ -268,11 +287,8 @@ function PodcastPage() {
       setShowDeleteConfirmation(false);
       setPodcastToDelete(null);
 
-      const allStats =
-        await get<ListeningStats>(PODCAST_STATS_KEY) ?? {};
       delete allStats[podcastToDelete];
       await set(PODCAST_STATS_KEY, allStats);
-
     } catch (error) {
       console.error("Erreur de suppression du podcast :", error);
       alert("Impossible de supprimer ce podcast.");
@@ -290,7 +306,7 @@ function PodcastPage() {
 
   return (
     <div className="flex-1 p-8">
-      {/* En-tête */}
+      {/* En-tÃªte */}
       <div className="flex items-center gap-2 mb-8">
         <Mic size={32} className="text-violet-600" />
         <h1 className="text-3xl font-bold text-slate-800">Mes Podcasts</h1>
@@ -466,7 +482,7 @@ function PodcastPage() {
             </div>
 
             <p className="text-slate-600 mb-6">
-              Êtes-vous sûr de vouloir supprimer ce podcast ? Cette action est irréversible.
+             Êtes-vous sûr de vouloir supprimer ce podcast ? Cette action est irréversible.
             </p>
 
             <div className="flex gap-3">
@@ -491,3 +507,4 @@ function PodcastPage() {
   );
 }
 export default PodcastPage;
+

@@ -12,7 +12,7 @@ import Texts from "./pages/Texts";
 import TextMasking from "./pages/TextMasking";
 import Folders from "./pages/Folders";
 import MaskingMethod from "./pages/MaskingMethod";
-import Progress from "./pages/Progress";
+import Profil from "./pages/Profil";
 import PodcastPage from "./pages/Podcast.tsx"
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import Settings, { type ThemeMode } from "./pages/Settings";
@@ -258,7 +258,7 @@ function App() {
               <button onClick={() => navigate("courses")} className="text-violet-700 font-semibold">Retour aux cours</button>
             </div>
           )}
-          {activePage === "progress" && <Progress />}
+          {activePage === "profil" && <Profil />}
           {activePage === "podcast" && <PodcastPage />}
           {activePage === "settings" && (
             <Settings

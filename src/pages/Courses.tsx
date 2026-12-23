@@ -1,4 +1,4 @@
-
+﻿
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 
@@ -17,7 +17,9 @@ import {
   getCourses,
   saveCourses,
   archiveCourseStats,
+  getStudyTime,
 } from "../utils/storage";
+import type { StudyTimeData, DailyStudyTime } from "../types";
 
 import { parseDefinitions } from "../utils/definitions";
 
@@ -68,7 +70,7 @@ function Courses({
     setIsCreating(true);
   };
 
-    // Mélanger directement les lignes du textarea
+    // MÃ©langer directement les lignes du textarea
   const shuffleDefinitions = () => {
     const lines = definitionsText.split("\n");
 
@@ -87,7 +89,7 @@ function Courses({
     );
   };
 
-  // Restaurer la dernière version enregistrée
+  // Restaurer la derniÃ¨re version enregistrÃ©e
   const restoreLastSavedDefinitions = () => {
     setDefinitionsText(lastSavedDefinitionsText);
   };
@@ -195,7 +197,7 @@ function Courses({
 
     if (!confirmed) return;
 
-    // Récupérer le cours pour archiver ses stats
+    // RÃ©cupÃ©rer le cours pour archiver ses stats
     const courseToDelete = courses.find(c => c.id === courseId);
     if (courseToDelete) {
       const progress = courseToDelete.maskingProgress;
@@ -216,10 +218,10 @@ function Courses({
       })) ?? [];
       
       // Calculer les stats de temps
-      const studyTime = getStudyTime();
-      const courseDays = studyTime.days.filter(d => d.courseId === courseId);
-      const flashcardsSeconds = courseDays.reduce((sum, d) => sum + d.flashcardsSeconds, 0);
-      const maskingSeconds = courseDays.reduce((sum, d) => sum + d.maskingSeconds, 0);
+      const studyTime: StudyTimeData = getStudyTime();
+      const courseDays: DailyStudyTime[] = studyTime.days.filter(d => d.courseId === courseId);
+      const flashcardsSeconds = courseDays.reduce((sum: number, d: DailyStudyTime) => sum + d.flashcardsSeconds, 0);
+      const maskingSeconds = courseDays.reduce((sum: number, d: DailyStudyTime) => sum + d.maskingSeconds, 0);
       
       archiveCourseStats(courseId, courseToDelete.title, {
         totalSeconds: flashcardsSeconds + maskingSeconds,
@@ -358,7 +360,7 @@ function Courses({
                     disabled={!lastSavedDefinitionsText}
                     className="px-3 py-2 rounded-lg bg-green-50 text-green-700 border border-green-200 hover:bg-green-100 disabled:opacity-50 text-sm font-semibold"
                   >
-                    Restaurer la dernière sauvegarde
+                    Restaurer la derniÃ¨re sauvegarde
                   </button>
                 </div>
               </div>

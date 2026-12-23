@@ -1,4 +1,4 @@
-export interface Definition {
+﻿export interface Definition {
   id: string;
   term: string;
   definition: string;
@@ -13,7 +13,7 @@ export interface Flashcard {
   knownCount: number;
 }
 
-// Flashcard libre (type Quizlet), indépendante des définitions des cours.
+// Flashcard libre (type Quizlet), indÃ©pendante des dÃ©finitions des cours.
 // front = recto, back = verso
 export interface QuizFlashcard {
   id: string;
@@ -53,7 +53,7 @@ export interface MaskingProgress {
   sessions: MaskingSession[];
 }
 
-// Ancien type conservé pour compatibilité
+// Ancien type conservÃ© pour compatibilitÃ©
 export interface MaskingExercise {
   id: string;
   title: string;
@@ -80,7 +80,7 @@ export interface Course {
 }
 
 // =====================================
-// TEXTES À APPRENDRE
+// TEXTES Ã€ APPRENDRE
 // Contenus longs utilisant la Masking Method
 // =====================================
 
@@ -135,9 +135,9 @@ export { getInitialTextMaskingProgress };
 
 // =====================================
 // DOSSIERS
-// Un dossier regroupe des références vers des éléments existants
-// (listes de définitions, flashcards libres, podcasts) sans les dupliquer :
-// un même élément peut être présent dans plusieurs dossiers.
+// Un dossier regroupe des rÃ©fÃ©rences vers des Ã©lÃ©ments existants
+// (listes de dÃ©finitions, flashcards libres, podcasts) sans les dupliquer :
+// un mÃªme Ã©lÃ©ment peut Ãªtre prÃ©sent dans plusieurs dossiers.
 // =====================================
 
 export type FolderItemKind = "course" | "quizFlashcard" | "podcast" | "text";
@@ -155,7 +155,7 @@ export interface StudyFolder {
 }
 
 // =====================================
-// TEMPS DE RÉVISION
+// TEMPS DE RÃ‰VISION
 // =====================================
 
 export type StudyMethod = "flashcards" | "masking";
@@ -173,7 +173,7 @@ export interface StudyTimeData {
 
 // =====================================
 // PROFIL & HISTORIQUE
-// Statistiques persistantes indépendantes du contenu actif
+// Statistiques persistantes indÃ©pendantes du contenu actif
 // =====================================
 
 export interface HistoricalCourseStats {
@@ -181,12 +181,12 @@ export interface HistoricalCourseStats {
   courseTitle: string;
   deletedAt: string | null; // null = cours encore actif
   
-  // Temps passé
+  // Temps passÃ©
   totalSeconds: number;
   flashcardsSeconds: number;
   maskingSeconds: number;
   
-  // Progression définitions
+  // Progression dÃ©finitions
   totalDefinitions: number;
   evaluatedDefinitions: number;
   knownDefinitions: number;
@@ -199,7 +199,7 @@ export interface HistoricalCourseStats {
   maskingLastScore: number | null;
   maskingAverageScore: number | null;
   
-  // Sessions détaillées conservées
+  // Sessions dÃ©taillÃ©es conservÃ©es
   maskingSessionsHistory: Array<{
     id: string;
     level: number;
@@ -209,7 +209,7 @@ export interface HistoricalCourseStats {
     score: number;
   }>;
   
-  // Flashcard progress détaillé
+  // Flashcard progress dÃ©taillÃ©
   flashcardProgressHistory: Array<{
     definitionId: string;
     status: "known" | "review" | "unseen";
@@ -273,7 +273,7 @@ export interface StreakData {
 export interface ProfileData {
   userName: string | null;
   createdAt: string; // ISO date
-  avatarInitial: string; // Première lettre du nom ou "U"
+  avatarInitial: string; // PremiÃ¨re lettre du nom ou "U"
   streak: StreakData;
 }
 
@@ -284,34 +284,7 @@ export interface ExtendedDailyProgressStats {
   textMaskingSeconds: number;
   podcastSeconds: number;
   totalSeconds: number;
-  isActive: boolean; // Au moins une activité d'apprentissage réelle
+  isActive: boolean; // Au moins une activitÃ© d'apprentissage rÃ©elle
 }
 
-export interface ExtendedProgressStats extends ProgressStats {
-  // Nouvelles stats pour le profil
-  totalActiveDays: number;
-  currentStreak: number;
-  longestStreak: number;
-  
-  // Répartition temps par fonctionnalité
-  timeByFeature: {
-    flashcards: number;
-    masking: number;
-    texts: number;
-    podcasts: number;
-    total: number;
-  };
-  
-  // Stats historiques (incluent contenus supprimés)
-  historical: {
-    totalCoursesEver: number;
-    totalDefinitionsEver: number;
-    totalKnownDefinitionsEver: number;
-    totalReviewsEver: number;
-    totalMaskingSessionsEver: number;
-    totalSecondsEver: number;
-  };
-  
-  // Activité étendue pour graphiques
-  extendedActivity: ExtendedDailyProgressStats[];
-}
+

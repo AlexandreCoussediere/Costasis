@@ -1,10 +1,10 @@
-
+﻿
 import type { StudyMethod } from "../types";
 import { getStudyTime, saveStudyTime } from "./storage";
 import { updateStreakOnActivity } from "./historicalStats";
 
 const SAVE_INTERVAL = 5000;
-const INACTIVITY_THRESHOLD = 60000; // 1 minute d'inactivité = pause
+const INACTIVITY_THRESHOLD = 60000; // 1 minute d'inactivitÃ© = pause
 
 interface ActiveStudySession {
   courseId: string;
@@ -13,19 +13,17 @@ interface ActiveStudySession {
   lastSavedAt: number;
   accumulatedSeconds: number;
   paused: boolean;
-  lastActivityAt: number; // Dernière interaction utilisateur
+  lastActivityAt: number; // DerniÃ¨re interaction utilisateur
 }
 
 let activeSession: ActiveStudySession | null = null;
 let intervalId: ReturnType<typeof setInterval> | null = null;
-let lastUserInteraction = Date.now();
 
-// Tracker l'activité utilisateur
+// Tracker l'activitÃ© utilisateur
 function trackUserActivity(): void {
-  lastUserInteraction = Date.now();
   
   if (activeSession && activeSession.paused) {
-    // Si l'utilisateur revient après inactivité, reprendre
+    // Si l'utilisateur revient aprÃ¨s inactivitÃ©, reprendre
     const inactiveDuration = Date.now() - activeSession.lastActivityAt;
     if (inactiveDuration > INACTIVITY_THRESHOLD) {
       resumeStudyTracking();
@@ -37,7 +35,7 @@ function trackUserActivity(): void {
   }
 }
 
-// Initialiser les listeners d'activité une seule fois
+// Initialiser les listeners d'activitÃ© une seule fois
 let activityListenersInitialized = false;
 function initActivityListeners(): void {
   if (activityListenersInitialized || typeof document === "undefined") return;
@@ -99,7 +97,7 @@ function saveElapsedTime(): void {
 
   const now = Date.now();
 
-  // Vérifier inactivité
+  // VÃ©rifier inactivitÃ©
   const inactiveDuration = now - activeSession.lastActivityAt;
   if (inactiveDuration > INACTIVITY_THRESHOLD) {
     pauseStudyTracking();
@@ -124,7 +122,7 @@ function saveElapsedTime(): void {
     saveTimestamp
   );
   
-  // Mettre à jour le streak si activité réelle
+  // Mettre Ã  jour le streak si activitÃ© rÃ©elle
   updateStreakOnActivity();
 }
 
@@ -168,7 +166,7 @@ export function startStudyTracking(
     activeSession.courseId === courseId &&
     activeSession.method === method
   ) {
-    // Même session - mettre à jour l'activité
+    // MÃªme session - mettre Ã  jour l'activitÃ©
     activeSession.lastActivityAt = Date.now();
     if (activeSession.paused) {
       activeSession.paused = false;
@@ -201,7 +199,7 @@ export function startStudyTracking(
     startInterval();
   }
   
-  // Tracker le streak au début d'une session
+  // Tracker le streak au dÃ©but d'une session
   updateStreakOnActivity();
 }
 
@@ -245,3 +243,4 @@ export function stopStudyTracking(): void {
 
   activeSession = null;
 }
+

@@ -1,7 +1,7 @@
-import {
+﻿import {
   House,
   BookOpen,
-  ChartNoAxesCombined,
+  UserRound,
   Settings,
   Sparkles,
   Mic,
@@ -23,11 +23,11 @@ function Sidebar({ activePage, onNavigate }: SidebarProps) {
     { label: "Mes flashcards", icon: Layers, page: "my-flashcards" },
     { label: "Mes textes", icon: FileText, page: "texts" },
     {
-      label: "Progression",
-      icon: ChartNoAxesCombined,
-      page: "progress",
+      label: "Profil",
+      icon: UserRound,
+      page: "profil",
     },
-    { label: "Mes podcasts", icon: Mic, page: "podcast" }, // Icône Mic et correction du nom de la page
+    { label: "Mes podcasts", icon: Mic, page: "podcast" }, // IcÃ´ne Mic et correction du nom de la page
   ];
 
   return (

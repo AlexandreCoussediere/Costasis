@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 
 import {
@@ -19,6 +19,8 @@ import {
   createText,
   duplicateText,
 } from "../utils/texts";
+
+import { getStudyTime, archiveTextStats } from "../utils/storage";
 
 interface TextsProps {
   onOpenText: (textId: string) => void;
@@ -94,6 +96,54 @@ function Texts({ onOpenText }: TextsProps) {
     );
 
     if (!confirmed) return;
+
+    const text = texts.find((item) => item.id === textId);
+
+    if (text) {
+      const studyTime = getStudyTime();
+      const totalSeconds = studyTime.days
+        .filter((day) => day.courseId === textId)
+        .reduce((sum, day) => sum + day.maskingSeconds, 0);
+
+      const progress = text.maskingProgress;
+      const sessions = progress?.sessions ?? [];
+      const scores = sessions.map((session) => session.score);
+      const bestScores = progress?.bestScores
+        ? Object.values(progress.bestScores).filter(
+            (score): score is number => score !== null
+          )
+        : [];
+
+      const latestSession = [...sessions].sort(
+        (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+      )[0];
+
+      archiveTextStats(text.id, text.title, {
+        totalSeconds,
+        maskingSessions: sessions.length,
+        maskingBestScore:
+          bestScores.length > 0
+            ? Math.max(...bestScores)
+            : scores.length > 0
+              ? Math.max(...scores)
+              : null,
+        maskingLastScore: latestSession?.score ?? null,
+        maskingAverageScore:
+          scores.length > 0
+            ? scores.reduce((sum, score) => sum + score, 0) / scores.length
+            : null,
+        maskingSessionsHistory: sessions.map((session) => ({
+          id: session.id,
+          level: session.level,
+          mode: session.mode,
+          date: session.date,
+          maskPercentage: session.maskPercentage,
+          successfulPassages: session.successfulPassages,
+          totalPassages: session.totalPassages,
+          score: session.score,
+        })),
+      });
+    }
 
     setTexts((previous) => previous.filter((t) => t.id !== textId));
   };
@@ -312,3 +362,4 @@ function Texts({ onOpenText }: TextsProps) {
 }
 
 export default Texts;
+
